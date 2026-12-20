@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lumi Admin Records</title>
+<style>
+*{box-sizing:border-box}body{font:16px Arial,sans-serif;background:#f5ede3;color:#3d2914;max-width:1000px;margin:24px auto;padding:0 14px}main{background:#fff;border-radius:16px;padding:22px;box-shadow:0 5px 25px #8b451322}h1,h2{color:#8b4513}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.panel{border-top:1px solid #eadfd5;padding-top:16px;margin-top:22px}.status{min-height:24px;margin:10px 0;padding:8px 10px;background:#f8f4ef;border-radius:7px;color:#664529;white-space:pre-wrap}.list{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7}button,a{font:inherit;padding:10px 14px;border:0;border-radius:8px;background:#8b4513;color:white;cursor:pointer;text-decoration:none}.danger{background:#76543d}.hint{color:#765f4b;font-size:13px}.login{padding:18px;background:#fbf7f2;border-radius:12px}#app{display:none}
+</style></head>
+<body><main>
+<h1>Lumi admin records</h1>
+<section id="login" class="login"><h2>Admin sign-in</h2><p>Continue using <strong>lumiskinandhairclinic@gmail.com</strong>.</p><button id="googleSignIn" onclick="signIn()">Continue with Google</button><div id="loginStatus" class="status" role="status" aria-live="polite"></div></section>
+<section id="app"><div class="row"><strong id="identity"></strong><a href="admin.html">Back to admin controls</a><button class="danger" onclick="signOut()">Sign out</button></div>
+<section class="panel"><h2>Currently blocked dates and slots</h2><p class="hint">Review full-date and individual-slot blocks currently applied to the appointment calendar.</p><button onclick="loadBlocks()">Refresh blocked dates and slots</button><div id="blocksStatus" class="status" role="status" aria-live="polite"></div><div id="blocks" class="list"></div></section>
+<section class="panel"><h2>Activity log</h2><p class="hint">Recent admin actions recorded by the appointment system.</p><button onclick="loadActivity()">Refresh activity log</button><div id="activityStatus" class="status" role="status" aria-live="polite"></div><div id="activity" class="list"></div></section>
+</section></main>
+<script>
+'use strict';let token='';let idleTimer=null;let lastTouch=0;
+const APPS_SCRIPT_ENDPOINT='https://script.google.com/macros/s/AKfycbz9YjE1w-X9EajD-1HM2bKneqhgNq4NGQbrL_UuS7L7j5-SxQ0iARC41tOgj6AVSOdc/exec';
+const pendingAdminRequests=new Map();
+function show(id,message){const el=document.getElementById(id);if(el)el.textContent=message||'';}
+function adminPost(payload){return new Promise((resolve,reject)=>{const requestId=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');const frame=document.createElement('iframe');frame.name='lumiAdminFrame_'+requestId;frame.style.display='none';document.body.appendChild(frame);const form=document.createElement('form');form.method='POST';form.action=APPS_SCRIPT_ENDPOINT;form.target=frame.name;form.style.display='none';const add=(n,v)=>{const i=document.createElement('input');i.type='hidden';i.name=n;i.value=v;form.appendChild(i)};add('action','adminRpc');add('requestId',requestId);add('payload',JSON.stringify(payload));document.body.appendChild(form);const timer=setTimeout(()=>{pendingAdminRequests.delete(requestId);form.remove();frame.remove();reject(new Error('Admin request timed out. Please try again.'))},30000);pendingAdminRequests.set(requestId,{resolve,reject,cleanup:()=>{clearTimeout(timer);form.remove();frame.remove()}});form.submit()})}
+window.addEventListener('message',event=>{const data=event.data&&event.data.lumiAdmin;if(!data||!data.requestId)return;const pending=pendingAdminRequests.get(data.requestId);if(!pending)return;pendingAdminRequests.delete(data.requestId);pending.cleanup();if(data.error)pending.reject(new Error(data.error));else pending.resolve(data)});
+function rpc(action,args={}){return adminPost({operation:'admin',token,action,args})}
+async function signIn(){const b=document.getElementById('googleSignIn');b.disabled=true;show('loginStatus','Verifying your Google account…');try{const x=await adminPost({operation:'login'});token=x.token;document.getElementById('login').hidden=true;document.getElementById('app').style.display='block';document.getElementById('identity').textContent=x.username+' · '+x.role;show('loginStatus','');startIdle();await loadBlocks();await loadActivity()}catch(e){show('loginStatus',e.message||'Google authorization failed.')}finally{b.disabled=false}}
+function signOut(message='Signed out.'){const old=token;token='';clearTimeout(idleTimer);document.getElementById('app').style.display='none';document.getElementById('login').hidden=false;if(old)adminPost({operation:'logout',token:old}).catch(()=>{});show('loginStatus',message)}
+function startIdle(){if(!token)return;clearTimeout(idleTimer);idleTimer=setTimeout(()=>signOut('Signed out after 15 minutes of inactivity.'),15*60*1000);if(Date.now()-lastTouch>60000){lastTouch=Date.now();rpc('touch').catch(e=>{if(/session|access denied|authorized/i.test(e.message))signOut(e.message)})}}
+['click','keydown','touchstart'].forEach(evt=>document.addEventListener(evt,()=>{if(token)startIdle()},{passive:true}));
+function handleError(e,target){const m=e&&e.message?e.message:String(e);show(target,m);if(/session expired|access denied|sign in with|google account email is unavailable/i.test(m))signOut(m)}
+async function loadBlocks(){try{show('blocksStatus','Loading blocked dates and slots…');const x=await rpc('list');const lines=(x.dates||[]).map(d=>'Full date blocked: '+d).concat((x.slots||[]).map(s=>'Blocked slot: '+s.date+' · '+s.time));document.getElementById('blocks').textContent=lines.join('\n')||'No dates or slots are currently blocked.';show('blocksStatus','Blocked dates and slots refreshed.')}catch(e){handleError(e,'blocksStatus')}}
+async function loadActivity(){try{show('activityStatus','Loading activity log…');const x=await rpc('activity');document.getElementById('activity').textContent=(x.activity||[]).map(a=>a.at+' · '+a.username+' · '+a.action+' · '+a.details).join('\n')||'No activity recorded.';show('activityStatus','Activity log refreshed.')}catch(e){handleError(e,'activityStatus')}}
+</script></body></html>

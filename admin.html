@@ -13,23 +13,22 @@
     .status{min-height:24px;color:#664529;white-space:pre-wrap}.list{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65}
     .row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}.field{min-width:180px}
     #app{display:none}table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid #eadfd5;padding:8px;text-align:left}
-    .hint{color:#765f4b;font-size:13px}.login{padding:18px;background:#fbf7f2;border-radius:12px}
+    .hint{color:#765f4b;font-size:13px}.login{padding:18px;background:#fbf7f2;border-radius:12px}.inline-status{min-height:22px;margin:8px 0 0;padding:7px 10px;border-radius:7px;background:#f8f4ef;color:#664529;font-size:14px;white-space:pre-wrap}.navlink{display:inline-block;padding:10px 14px;background:#76543d;color:#fff;border-radius:8px;text-decoration:none;margin:12px 0}
   </style>
 </head>
 <body>
 <main>
   <h1>Lumi appointment controls</h1>
-  <p id="status" class="status" role="status" aria-live="polite"></p>
 
   <section id="login" class="login">
     <h2>Admin sign-in</h2>
     <p>Continue using the Google account <strong>lumiskinandhairclinic@gmail.com</strong>.</p>
     <p class="hint">Google account authorization is checked by the server. If Google asks you to authorize the app, review and approve the requested access.</p>
-    <button id="googleSignIn" onclick="signIn()">Continue with Google</button>
+    <button id="googleSignIn" onclick="signIn()">Continue with Google</button><div id="loginStatus" class="inline-status" role="status" aria-live="polite"></div>
   </section>
 
   <section id="app">
-    <div class="row"><strong id="identity"></strong><button class="danger" onclick="signOut()">Sign out</button></div>
+    <div class="row"><strong id="identity"></strong><a class="navlink" href="admin-records.html">Blocked dates &amp; activity logs</a><button class="danger" onclick="signOut()">Sign out</button></div>
 
     <section class="panel">
       <h2>Availability management</h2>
@@ -42,10 +41,12 @@
         <button onclick="act('blockDate')">Block full date</button>
         <button class="danger" onclick="act('unblockDate')">Unblock full date</button>
       </p>
+      <div id="dateStatus" class="inline-status" role="status" aria-live="polite"></div>
       <p>
         <button onclick="act('blockSlot')">Block selected slot</button>
         <button class="danger" onclick="act('unblockSlot')">Unblock selected slot</button>
       </p>
+      <div id="slotStatus" class="inline-status" role="status" aria-live="polite"></div>
       <h3>Block or unblock a time range</h3>
       <div class="row">
         <div class="field"><label for="rangeStart">From (inclusive)</label><select id="rangeStart"></select></div>
@@ -56,14 +57,12 @@
         <button onclick="actRange('blockRange')">Block time range</button>
         <button class="danger" onclick="actRange('unblockRange')">Unblock time range</button>
       </p>
-      <h3>Currently blocked dates and slots</h3>
-      <button onclick="load()">Refresh availability controls</button>
-      <div id="blocks" class="list"></div>
+      <div id="rangeStatus" class="inline-status" role="status" aria-live="polite"></div>
     </section>
 
     <section class="panel">
       <h2>Appointments</h2>
-      <button onclick="loadAppointments()">Refresh appointments</button>
+      <button onclick="loadAppointments()">Refresh appointments</button><div id="appointmentsStatus" class="inline-status" role="status" aria-live="polite"></div>
       <div id="appointments"></div>
     </section>
 
@@ -76,14 +75,9 @@
           <tbody id="weeklyScheduleRows"></tbody>
         </table>
       </div>
-      <p><button onclick="saveWeeklySchedule()">Save weekly schedule</button></p>
+      <p><button onclick="saveWeeklySchedule()">Save weekly schedule</button></p><div id="scheduleStatus" class="inline-status" role="status" aria-live="polite"></div>
     </section>
 
-    <section class="panel">
-      <h2>Activity log</h2>
-      <button onclick="loadActivity()">Refresh activity</button>
-      <div id="activity" class="list"></div>
-    </section>
   </section>
 </main>
 <script>
@@ -93,7 +87,7 @@ let idleTimer = null;
 let lastTouch = 0;
 let appointments = [];
 
-function show(message){ document.getElementById('status').textContent = message || ''; }
+function show(message, target='pageStatus'){ const el=document.getElementById(target); if(el) el.textContent=message||''; }
 const APPS_SCRIPT_ENDPOINT='https://script.google.com/macros/s/AKfycbz9YjE1w-X9EajD-1HM2bKneqhgNq4NGQbrL_UuS7L7j5-SxQ0iARC41tOgj6AVSOdc/exec';
 let pendingAdminRequests=new Map();
 function adminPost(payload){
@@ -117,21 +111,21 @@ window.addEventListener('message',event=>{
 function rpc(action,args={}){return adminPost({operation:'admin',token,action,args});}
 
 async function signIn(){
-  const button=document.getElementById('googleSignIn'); button.disabled=true; show('Verifying your Google account…');
+  const button=document.getElementById('googleSignIn'); button.disabled=true;
   try{
     const x=await adminPost({operation:'login'}); token=x.token;
     document.getElementById('login').hidden=true; document.getElementById('app').style.display='block';
     document.getElementById('identity').textContent=x.username+' · '+x.role;
-    show('Authorized. Admin session expires after 15 minutes of inactivity.'); startIdle(); load();
-  }catch(e){show(e.message||'Google authorization failed.');}
+     startIdle(); load();
+  }catch(e){show(e.message||'Google authorization failed.','loginStatus');}
   finally{button.disabled=false;}
 }
 function signOut(message='Signed out.'){
   const old=token; token=''; clearTimeout(idleTimer);
   document.getElementById('app').style.display='none'; document.getElementById('login').hidden=false;
   if(old) adminPost({operation:'logout',token:old}).catch(()=>{});
-  show(message);
-}
+  }
+
 
 function startIdle(){
   if(!token)return;
@@ -147,18 +141,15 @@ function startIdle(){
 async function load(){
   try{
     const x=await rpc('list');
-    const lines=(x.dates||[]).map(d=>'Full date blocked: '+d)
-      .concat((x.slots||[]).map(s=>'Blocked slot: '+s.date+' · '+s.time));
-    document.getElementById('blocks').textContent=lines.join('\n')||'No dates or slots are currently blocked.';
     fillSlotTimes(x.schedule);
     fillWeeklySchedule(x.schedule.weeklySchedule || defaultWeeklySchedule());
     loadAppointments();
     // Activity history is loaded on demand to make the admin screen ready sooner.
-  }catch(e){handleError(e);}
+  }catch(e){handleError(e,'dateStatus');}
 }
-function handleError(e){
+function handleError(e, target='loginStatus'){
   const message=e && e.message ? e.message : String(e);
-  show(message);
+  show(message,target);
   if(/session expired|access denied|sign in with|google account email is unavailable/i.test(message)) signOut(message);
 }
 function selectedDate(){
@@ -168,22 +159,23 @@ function selectedDate(){
 }
 async function act(action){
   try{
-    show('Updating availability…');
+    const statusTarget=(action==='blockDate'||action==='unblockDate')?'dateStatus':'slotStatus';
+    show('Updating availability…',statusTarget);
     const result=await rpc(action,{date:selectedDate(),time:document.getElementById('time').value});
-    show(result.changed?'Availability updated and recorded.':'No change: the requested state already applies.');
+    show(result.changed?'Availability updated.':'No change: the requested state already applies.',statusTarget);
     await load();
-  }catch(e){handleError(e);}
+  }catch(e){handleError(e,(action==='blockDate'||action==='unblockDate')?'dateStatus':'slotStatus');}
 }
 async function actRange(action){
   try{
     const start=document.getElementById('rangeStart').value;
     const end=document.getElementById('rangeEnd').value;
     if(!start||!end)throw new Error('Select both range times.');
-    show('Updating time range…');
+    show('Updating time range…','rangeStatus');
     const result=await rpc(action,{date:selectedDate(),startTime:start,endTime:end});
-    show(result.changed?'Updated '+result.changedCount+' appointment slots.':'No change: the requested state already applies.');
+    show(result.changed?'Updated '+result.changedCount+' appointment slots.':'No change: the requested state already applies.','rangeStatus');
     await load();
-  }catch(e){handleError(e);}
+  }catch(e){handleError(e,'rangeStatus');}
 }
 async function loadAppointments(){
   try{
@@ -193,16 +185,16 @@ async function loadAppointments(){
     ].map(v=>'<td>'+esc(v)+'</td>').join('')+
     '<td>'+(!a.cancelled?'<button class="danger" onclick="cancelAt('+i+')">Cancel</button>':'')+'</td></tr>').join('');
     document.getElementById('appointments').innerHTML='<div style="overflow-x:auto"><table><thead><tr><th>Date</th><th>Time</th><th>Name</th><th>Mobile</th><th>Treatment</th><th>Status</th><th>Action</th></tr></thead><tbody>'+body+'</tbody></table></div>';
-  }catch(e){handleError(e);}
+  }catch(e){handleError(e,'appointmentsStatus');}
 }
 async function cancelAt(index){
   const a=appointments[index];
   if(!a||a.cancelled||!confirm('Cancel this appointment? The original response row will be retained.'))return;
   try{
     await rpc('cancelAppointment',{date:a.date,time:a.time,mobile:a.mobile});
-    show('Appointment cancelled. The original response row was retained.');
+    show('Appointment cancelled. The original response row was retained.','appointmentsStatus');
     await loadAppointments();
-  }catch(e){handleError(e);}
+  }catch(e){handleError(e,'appointmentsStatus');}
 }
 function fillSlotTimes(schedule){
   const slots=[],ends=[];
@@ -254,17 +246,11 @@ async function saveWeeklySchedule(){
       const closed=document.getElementById('dayClosed'+i).checked;
       weeklySchedule[i]={closed:closed,openMinute:closed?0:timeToMin(document.getElementById('dayOpen'+i).value),lastStartMinute:closed?0:timeToMin(document.getElementById('dayLast'+i).value)};
     });
-    show('Saving weekly schedule…');
+    show('Saving weekly schedule…','scheduleStatus');
     const result=await rpc('saveWeeklySchedule',{weeklySchedule});
     fillWeeklySchedule(result.settings.weeklySchedule);
-    show('Weekly appointment schedule saved. It will repeat every week.');
-  }catch(e){handleError(e);}
-}
-async function loadActivity(){
-  try{
-    const x=await rpc('activity');
-    document.getElementById('activity').textContent=(x.activity||[]).map(a=>a.at+' · '+a.username+' · '+a.action+' · '+a.details).join('\n')||'No activity recorded.';
-  }catch(e){handleError(e);}
+    show('Weekly appointment schedule saved. It will repeat every week.','scheduleStatus');
+  }catch(e){handleError(e,'scheduleStatus');}
 }
 function esc(value){return String(value==null?'':value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 </script>
