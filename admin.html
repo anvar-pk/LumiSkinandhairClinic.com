@@ -28,7 +28,7 @@
   </section>
 
   <section id="app">
-    <div class="row"><strong id="identity"></strong><a class="navlink" href="admin-records.html">Blocked dates &amp; activity logs</a><button class="danger" onclick="signOut()">Sign out</button></div>
+    <div class="row"><strong id="identity"></strong><a class="navlink" href="admin-records.html">Appointments, blocked dates &amp; activity logs</a><button class="danger" onclick="signOut()">Sign out</button></div>
 
     <section class="panel">
       <h2>Availability management</h2>
@@ -60,12 +60,6 @@
       <div id="rangeStatus" class="inline-status" role="status" aria-live="polite"></div>
     </section>
 
-    <section class="panel">
-      <h2>Appointments</h2>
-      <button onclick="loadAppointments()">Refresh appointments</button><div id="appointmentsStatus" class="inline-status" role="status" aria-live="polite"></div>
-      <div id="appointments"></div>
-    </section>
-
     <section class="panel" id="settingsPanel">
       <h2>Weekly appointment schedule</h2>
       <p class="hint">Set each weekday once. The schedule repeats every week. Last appointment start is 7:15 PM for a 7:30 PM closing. Slots are 15 minutes.</p>
@@ -85,7 +79,6 @@
 let token = '';
 let idleTimer = null;
 let lastTouch = 0;
-let appointments = [];
 
 function show(message, target='pageStatus'){ const el=document.getElementById(target); if(el) el.textContent=message||''; }
 const APPS_SCRIPT_ENDPOINT='https://script.google.com/macros/s/AKfycbz9YjE1w-X9EajD-1HM2bKneqhgNq4NGQbrL_UuS7L7j5-SxQ0iARC41tOgj6AVSOdc/exec';
@@ -143,8 +136,7 @@ async function load(){
     const x=await rpc('list');
     fillSlotTimes(x.schedule);
     fillWeeklySchedule(x.schedule.weeklySchedule || defaultWeeklySchedule());
-    loadAppointments();
-    // Activity history is loaded on demand to make the admin screen ready sooner.
+    // Appointment records are managed on the separate records page.
   }catch(e){handleError(e,'dateStatus');}
 }
 function handleError(e, target='loginStatus'){
@@ -176,25 +168,6 @@ async function actRange(action){
     show(result.changed?'Updated '+result.changedCount+' appointment slots.':'No change: the requested state already applies.','rangeStatus');
     await load();
   }catch(e){handleError(e,'rangeStatus');}
-}
-async function loadAppointments(){
-  try{
-    const x=await rpc('appointments'); appointments=x.appointments||[];
-    const body=appointments.map((a,i)=>'<tr>'+[
-      a.date,a.time,a.name,a.mobile,a.treatment,a.cancelled?'Cancelled':'Booked'
-    ].map(v=>'<td>'+esc(v)+'</td>').join('')+
-    '<td>'+(!a.cancelled?'<button class="danger" onclick="cancelAt('+i+')">Cancel</button>':'')+'</td></tr>').join('');
-    document.getElementById('appointments').innerHTML='<div style="overflow-x:auto"><table><thead><tr><th>Date</th><th>Time</th><th>Name</th><th>Mobile</th><th>Treatment</th><th>Status</th><th>Action</th></tr></thead><tbody>'+body+'</tbody></table></div>';
-  }catch(e){handleError(e,'appointmentsStatus');}
-}
-async function cancelAt(index){
-  const a=appointments[index];
-  if(!a||a.cancelled||!confirm('Cancel this appointment? The original response row will be retained.'))return;
-  try{
-    await rpc('cancelAppointment',{date:a.date,time:a.time,mobile:a.mobile});
-    show('Appointment cancelled. The original response row was retained.','appointmentsStatus');
-    await loadAppointments();
-  }catch(e){handleError(e,'appointmentsStatus');}
 }
 function fillSlotTimes(schedule){
   const slots=[],ends=[];
