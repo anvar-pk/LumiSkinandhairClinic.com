@@ -1,0 +1,272 @@
+<!doctype html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body{font:16px Arial,sans-serif;background:#f5ede3;color:#3d2914;max-width:1000px;margin:24px auto;padding:0 14px}
+    main{background:#fff;border-radius:16px;padding:22px;box-shadow:0 5px 25px #8b451322}
+    h1,h2,h3{color:#8b4513}label{display:block;margin:12px 0 5px}
+    input,select,button{font:inherit;padding:10px;border:1px solid #d8c5b4;border-radius:8px;max-width:100%}
+    button{background:#8b4513;color:#fff;cursor:pointer;margin:5px 5px 5px 0;border:0}
+    button:disabled{opacity:.5;cursor:not-allowed}.danger{background:#76543d}.good{background:#476b43}
+    .panel{border-top:1px solid #eadfd5;padding-top:12px;margin-top:22px}
+    .status{min-height:24px;color:#664529;white-space:pre-wrap}.list{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65}
+    .row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}.field{min-width:180px}
+    #app{display:none}table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid #eadfd5;padding:8px;text-align:left}
+    .hint{color:#765f4b;font-size:13px}.login{padding:18px;background:#fbf7f2;border-radius:12px}
+  </style>
+</head>
+<body>
+<main>
+  <h1>Lumi appointment controls</h1>
+  <p id="status" class="status" role="status" aria-live="polite"></p>
+
+  <section id="login" class="login">
+    <h2>Admin sign-in</h2>
+    <p>Continue using the Google account <strong>lumiskinandhairclinic@gmail.com</strong>.</p>
+    <p class="hint">Google account authorization is checked by the server. If Google asks you to authorize the app, review and approve the requested access.</p>
+    <button id="googleSignIn" onclick="signIn()">Continue with Google</button>
+  </section>
+
+  <section id="app">
+    <div class="row"><strong id="identity"></strong><button class="danger" onclick="signOut()">Sign out</button></div>
+
+    <section class="panel">
+      <h2>Availability management</h2>
+      <p class="hint">Normal schedule: 11:30 AM–7:30 PM, with the last appointment starting at 7:15 PM. Each appointment is 15 minutes.</p>
+      <div class="row">
+        <div class="field"><label for="date">Appointment date</label><input id="date" type="date"></div>
+        <div class="field"><label for="time">Single 15-minute slot</label><select id="time"></select></div>
+      </div>
+      <p>
+        <button onclick="act('blockDate')">Block full date</button>
+        <button class="danger" onclick="act('unblockDate')">Unblock full date</button>
+      </p>
+      <p>
+        <button onclick="act('blockSlot')">Block selected slot</button>
+        <button class="danger" onclick="act('unblockSlot')">Unblock selected slot</button>
+      </p>
+      <h3>Block or unblock a time range</h3>
+      <div class="row">
+        <div class="field"><label for="rangeStart">From (inclusive)</label><select id="rangeStart"></select></div>
+        <div class="field"><label for="rangeEnd">Until (exclusive)</label><select id="rangeEnd"></select></div>
+      </div>
+      <p class="hint">Example: 2:00 PM to 4:00 PM blocks 2:00 PM, 2:15 PM, 2:30 PM and 2:45 PM.</p>
+      <p>
+        <button onclick="actRange('blockRange')">Block time range</button>
+        <button class="danger" onclick="actRange('unblockRange')">Unblock time range</button>
+      </p>
+      <h3>Currently blocked dates and slots</h3>
+      <button onclick="load()">Refresh availability controls</button>
+      <div id="blocks" class="list"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Appointments</h2>
+      <button onclick="loadAppointments()">Refresh appointments</button>
+      <div id="appointments"></div>
+    </section>
+
+    <section class="panel" id="settingsPanel">
+      <h2>Weekly appointment schedule</h2>
+      <p class="hint">Set each weekday once. The schedule repeats every week. Last appointment start is 7:15 PM for a 7:30 PM closing. Slots are 15 minutes.</p>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>Day</th><th>Closed</th><th>First slot</th><th>Last slot starts</th><th>Closing</th></tr></thead>
+          <tbody id="weeklyScheduleRows"></tbody>
+        </table>
+      </div>
+      <p><button onclick="saveWeeklySchedule()">Save weekly schedule</button></p>
+    </section>
+
+    <section class="panel">
+      <h2>Activity log</h2>
+      <button onclick="loadActivity()">Refresh activity</button>
+      <div id="activity" class="list"></div>
+    </section>
+  </section>
+</main>
+<script>
+'use strict';
+let token = '';
+let idleTimer = null;
+let lastTouch = 0;
+let appointments = [];
+
+function show(message){ document.getElementById('status').textContent = message || ''; }
+const APPS_SCRIPT_ENDPOINT='https://script.google.com/macros/s/AKfycbz9YjE1w-X9EajD-1HM2bKneqhgNq4NGQbrL_UuS7L7j5-SxQ0iARC41tOgj6AVSOdc/exec';
+let pendingAdminRequests=new Map();
+function adminPost(payload){
+  return new Promise((resolve,reject)=>{
+    const requestId=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
+    const frame=document.createElement('iframe'); frame.name='lumiAdminFrame_'+requestId; frame.style.display='none'; document.body.appendChild(frame);
+    const form=document.createElement('form'); form.method='POST'; form.action=APPS_SCRIPT_ENDPOINT; form.target=frame.name; form.style.display='none';
+    const add=(name,value)=>{const input=document.createElement('input');input.type='hidden';input.name=name;input.value=value;form.appendChild(input);};
+    add('action','adminRpc'); add('requestId',requestId); add('payload',JSON.stringify(payload)); document.body.appendChild(form);
+    const timer=setTimeout(()=>{pendingAdminRequests.delete(requestId);form.remove();frame.remove();reject(new Error('Admin request timed out. Please try again.'));},30000);
+    pendingAdminRequests.set(requestId,{resolve,reject,cleanup:()=>{clearTimeout(timer);form.remove();frame.remove();}});
+    form.submit();
+  });
+}
+window.addEventListener('message',event=>{
+  const data=event.data&&event.data.lumiAdmin; if(!data||!data.requestId)return;
+  const pending=pendingAdminRequests.get(data.requestId); if(!pending)return;
+  pendingAdminRequests.delete(data.requestId);pending.cleanup();
+  if(data.error)pending.reject(new Error(data.error));else pending.resolve(data);
+});
+function rpc(action,args={}){return adminPost({operation:'admin',token,action,args});}
+
+async function signIn(){
+  const button=document.getElementById('googleSignIn'); button.disabled=true; show('Verifying your Google account…');
+  try{
+    const x=await adminPost({operation:'login'}); token=x.token;
+    document.getElementById('login').hidden=true; document.getElementById('app').style.display='block';
+    document.getElementById('identity').textContent=x.username+' · '+x.role;
+    show('Authorized. Admin session expires after 15 minutes of inactivity.'); startIdle(); load();
+  }catch(e){show(e.message||'Google authorization failed.');}
+  finally{button.disabled=false;}
+}
+function signOut(message='Signed out.'){
+  const old=token; token=''; clearTimeout(idleTimer);
+  document.getElementById('app').style.display='none'; document.getElementById('login').hidden=false;
+  if(old) adminPost({operation:'logout',token:old}).catch(()=>{});
+  show(message);
+}
+
+function startIdle(){
+  if(!token)return;
+  clearTimeout(idleTimer);
+  idleTimer=setTimeout(()=>signOut('Signed out after 15 minutes of inactivity.'),15*60*1000);
+  if(Date.now()-lastTouch>60000){
+    lastTouch=Date.now();
+    rpc('touch').catch(e=>{if(/session|access denied|authorized/i.test(e.message))signOut(e.message);});
+  }
+}
+['click','keydown','touchstart'].forEach(evt=>document.addEventListener(evt,()=>{if(token)startIdle();},{passive:true}));
+
+async function load(){
+  try{
+    const x=await rpc('list');
+    const lines=(x.dates||[]).map(d=>'Full date blocked: '+d)
+      .concat((x.slots||[]).map(s=>'Blocked slot: '+s.date+' · '+s.time));
+    document.getElementById('blocks').textContent=lines.join('\n')||'No dates or slots are currently blocked.';
+    fillSlotTimes(x.schedule);
+    fillWeeklySchedule(x.schedule.weeklySchedule || defaultWeeklySchedule());
+    loadAppointments();
+    // Activity history is loaded on demand to make the admin screen ready sooner.
+  }catch(e){handleError(e);}
+}
+function handleError(e){
+  const message=e && e.message ? e.message : String(e);
+  show(message);
+  if(/session expired|access denied|sign in with|google account email is unavailable/i.test(message)) signOut(message);
+}
+function selectedDate(){
+  const date=document.getElementById('date').value;
+  if(!date)throw new Error('Please select an appointment date.');
+  return date;
+}
+async function act(action){
+  try{
+    show('Updating availability…');
+    const result=await rpc(action,{date:selectedDate(),time:document.getElementById('time').value});
+    show(result.changed?'Availability updated and recorded.':'No change: the requested state already applies.');
+    await load();
+  }catch(e){handleError(e);}
+}
+async function actRange(action){
+  try{
+    const start=document.getElementById('rangeStart').value;
+    const end=document.getElementById('rangeEnd').value;
+    if(!start||!end)throw new Error('Select both range times.');
+    show('Updating time range…');
+    const result=await rpc(action,{date:selectedDate(),startTime:start,endTime:end});
+    show(result.changed?'Updated '+result.changedCount+' appointment slots.':'No change: the requested state already applies.');
+    await load();
+  }catch(e){handleError(e);}
+}
+async function loadAppointments(){
+  try{
+    const x=await rpc('appointments'); appointments=x.appointments||[];
+    const body=appointments.map((a,i)=>'<tr>'+[
+      a.date,a.time,a.name,a.mobile,a.treatment,a.cancelled?'Cancelled':'Booked'
+    ].map(v=>'<td>'+esc(v)+'</td>').join('')+
+    '<td>'+(!a.cancelled?'<button class="danger" onclick="cancelAt('+i+')">Cancel</button>':'')+'</td></tr>').join('');
+    document.getElementById('appointments').innerHTML='<div style="overflow-x:auto"><table><thead><tr><th>Date</th><th>Time</th><th>Name</th><th>Mobile</th><th>Treatment</th><th>Status</th><th>Action</th></tr></thead><tbody>'+body+'</tbody></table></div>';
+  }catch(e){handleError(e);}
+}
+async function cancelAt(index){
+  const a=appointments[index];
+  if(!a||a.cancelled||!confirm('Cancel this appointment? The original response row will be retained.'))return;
+  try{
+    await rpc('cancelAppointment',{date:a.date,time:a.time,mobile:a.mobile});
+    show('Appointment cancelled. The original response row was retained.');
+    await loadAppointments();
+  }catch(e){handleError(e);}
+}
+function fillSlotTimes(schedule){
+  const slots=[],ends=[];
+  for(let m=schedule.openMinute;m<=schedule.lastStartMinute;m+=15){
+    const t=formatTime(m); slots.push('<option value="'+t+'">'+t+'</option>'); ends.push('<option value="'+t+'">'+t+'</option>');
+  }
+  ends.push('<option value="'+formatTime(schedule.lastStartMinute+15)+'">'+formatTime(schedule.lastStartMinute+15)+'</option>');
+  document.getElementById('time').innerHTML=slots.join('');
+  document.getElementById('rangeStart').innerHTML=slots.join('');
+  document.getElementById('rangeEnd').innerHTML=ends.join('');
+}
+function formatTime(m){let h=Math.floor(m/60),min=m%60,ap=h>=12?'pm':'am';h=h%12||12;return h+':'+String(min).padStart(2,'0')+ap;}
+const WEEKDAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+function defaultWeeklySchedule(){
+  const result={};
+  WEEKDAYS.forEach((day,i)=>result[i]=({closed:i===0,openMinute:[690,990,990,990,690,990,690][i],lastStartMinute:1155}));
+  return result;
+}
+function minToTime(m){return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');}
+function timeToMin(s){if(!s)throw new Error('Enter a valid time.');const p=s.split(':').map(Number);return p[0]*60+p[1];}
+function fillWeeklySchedule(schedule){
+  const body=document.getElementById('weeklyScheduleRows');
+  body.innerHTML=WEEKDAYS.map((day,i)=>{
+    const item=schedule[i]||defaultWeeklySchedule()[i];
+    const closed=!!item.closed;
+    const open=closed?'16:30':minToTime(item.openMinute);
+    const last=closed?'19:15':minToTime(item.lastStartMinute);
+    return '<tr><td>'+day+'</td><td><input aria-label="'+day+' closed" type="checkbox" id="dayClosed'+i+'" '+(closed?'checked':'')+' onchange="toggleDay('+i+')"></td><td><input aria-label="'+day+' first slot" type="time" step="900" id="dayOpen'+i+'" value="'+open+'" '+(closed?'disabled':'')+'></td><td><input aria-label="'+day+' last slot starts" type="time" step="900" id="dayLast'+i+'" value="'+last+'" '+(closed?'disabled':'')+'></td><td id="dayCloseLabel'+i+'">'+(closed?'—':minToTime(item.lastStartMinute+15))+'</td></tr>';
+  }).join('');
+  WEEKDAYS.forEach((day,i)=>{
+    document.getElementById('dayOpen'+i).addEventListener('change',()=>updateClosing(i));
+    document.getElementById('dayLast'+i).addEventListener('change',()=>updateClosing(i));
+  });
+}
+function toggleDay(i){
+  const closed=document.getElementById('dayClosed'+i).checked;
+  document.getElementById('dayOpen'+i).disabled=closed;
+  document.getElementById('dayLast'+i).disabled=closed;
+  document.getElementById('dayCloseLabel'+i).textContent=closed?'—':minToTime(timeToMin(document.getElementById('dayLast'+i).value)+15);
+}
+function updateClosing(i){
+  const value=document.getElementById('dayLast'+i).value;
+  if(value)document.getElementById('dayCloseLabel'+i).textContent=minToTime(timeToMin(value)+15);
+}
+async function saveWeeklySchedule(){
+  try{
+    const weeklySchedule={};
+    WEEKDAYS.forEach((day,i)=>{
+      const closed=document.getElementById('dayClosed'+i).checked;
+      weeklySchedule[i]={closed:closed,openMinute:closed?0:timeToMin(document.getElementById('dayOpen'+i).value),lastStartMinute:closed?0:timeToMin(document.getElementById('dayLast'+i).value)};
+    });
+    show('Saving weekly schedule…');
+    const result=await rpc('saveWeeklySchedule',{weeklySchedule});
+    fillWeeklySchedule(result.settings.weeklySchedule);
+    show('Weekly appointment schedule saved. It will repeat every week.');
+  }catch(e){handleError(e);}
+}
+async function loadActivity(){
+  try{
+    const x=await rpc('activity');
+    document.getElementById('activity').textContent=(x.activity||[]).map(a=>a.at+' · '+a.username+' · '+a.action+' · '+a.details).join('\n')||'No activity recorded.';
+  }catch(e){handleError(e);}
+}
+function esc(value){return String(value==null?'':value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+</script>
+</body>
+</html>
