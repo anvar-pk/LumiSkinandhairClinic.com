@@ -50,9 +50,9 @@
       <h3>Block or unblock a time range</h3>
       <div class="row">
         <div class="field"><label for="rangeStart">From (inclusive)</label><select id="rangeStart"></select></div>
-        <div class="field"><label for="rangeEnd">Until (exclusive)</label><select id="rangeEnd"></select></div>
+        <div class="field"><label for="rangeEnd">To (inclusive)</label><select id="rangeEnd"></select></div>
       </div>
-      <p class="hint">Example: 2:00 PM to 4:00 PM blocks 2:00 PM, 2:15 PM, 2:30 PM and 2:45 PM.</p>
+      <p class="hint">The selected end time is included. Example: 2:00 PM to 4:00 PM blocks every 15-minute slot from 2:00 PM through 4:00 PM.</p>
       <p>
         <button onclick="actRange('blockRange')">Block time range</button>
         <button class="danger" onclick="actRange('unblockRange')">Unblock time range</button>
@@ -174,7 +174,6 @@ function fillSlotTimes(schedule){
   for(let m=schedule.openMinute;m<=schedule.lastStartMinute;m+=15){
     const t=formatTime(m); slots.push('<option value="'+t+'">'+t+'</option>'); ends.push('<option value="'+t+'">'+t+'</option>');
   }
-  ends.push('<option value="'+formatTime(schedule.lastStartMinute+15)+'">'+formatTime(schedule.lastStartMinute+15)+'</option>');
   document.getElementById('time').innerHTML=slots.join('');
   document.getElementById('rangeStart').innerHTML=slots.join('');
   document.getElementById('rangeEnd').innerHTML=ends.join('');
