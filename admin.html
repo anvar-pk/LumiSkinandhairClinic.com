@@ -32,6 +32,8 @@
 
     <section class="panel">
       <h2>Availability management</h2>
+      <p><button id="compactHistoryButton" class="danger" onclick="compactControlHistory()">Clean old Block/Unblock history</button></p>
+      <div id="cleanupStatus" class="inline-status" role="status" aria-live="polite"></div>
       <p class="hint">Normal schedule: 11:30 AM–7:30 PM, with the last appointment starting at 7:15 PM. Each appointment is 15 minutes.</p>
       <div class="row">
         <div class="field"><label for="date">Appointment date</label><input id="date" type="date"></div>
@@ -149,6 +151,23 @@ function selectedDate(){
   const date=document.getElementById('date').value;
   if(!date)throw new Error('Please select an appointment date.');
   return date;
+}
+async function compactControlHistory(){
+  const button=document.getElementById('compactHistoryButton');
+  button.disabled=true;
+  try{
+    showStatus('cleanupStatus','Cleaning old Block/Unblock history…','info');
+    const result=await rpc('compactControls');
+    showStatus('cleanupStatus',
+      'Cleanup completed. '+result.before+' entries checked; '+result.removed+' old entries removed. '+result.after+' latest entries retained. Appointment bookings and activity logs were not changed.',
+      'success');
+  }catch(e){
+    const message=e&&e.message?e.message:String(e);
+    showStatus('cleanupStatus','Cleanup failed. '+message,'error');
+    if(/session expired|access denied|sign in with|google account email is unavailable/i.test(message))signOut(message);
+  }finally{
+    button.disabled=false;
+  }
 }
 async function act(action){
   const isDateAction=action==='blockDate'||action==='unblockDate';
