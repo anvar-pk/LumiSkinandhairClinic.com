@@ -203,6 +203,10 @@ function book_(d) {
       if (map[k] != null) row[map[k]] = values[k];
     });
     sheet.appendRow(row);
+    // Force the newly written appointment time cell to remain 12-hour AM/PM text.
+    const savedTimeCell = sheet.getRange(sheet.getLastRow(), map.AppointmentTime + 1);
+    savedTimeCell.setNumberFormat('@');
+    savedTimeCell.setValue(formatTimeForSheet_(time));
     invalidateAvailabilityCache_(date);
   } finally {
     lock.releaseLock();
