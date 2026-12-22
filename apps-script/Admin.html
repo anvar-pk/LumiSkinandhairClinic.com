@@ -218,12 +218,29 @@ async function loadAppointments(){
   try{
     showInline('appointmentsStatus','Loading appointments…','pending');
     const x=await rpc('appointments'); appointments=x.appointments||[];
-    const body=appointments.map((a,i)=>'<tr>'+[
-      a.date,a.time,a.name,a.mobile,a.treatment,a.cancelled?'Cancelled':'Booked'
-    ].map(v=>'<td>'+esc(v)+'</td>').join('')+
-    '<td>'+(!a.cancelled?'<button class="danger" onclick="cancelAt('+i+')">Cancel</button>':'')+'</td></tr>').join('');
-    document.getElementById('appointments').innerHTML='<div style="overflow-x:auto"><table><thead><tr><th>Date</th><th>Time</th><th>Name</th><th>Mobile</th><th>Treatment</th><th>Status</th><th>Action</th></tr></thead><tbody>'+body+'</tbody></table></div>';
+    const body=appointments.map((a,i)=>{
+      const status=a.cancelled?'Cancelled':(a.status||'Booked');
+      const color=status==='Checked in'?'#e8f5e9':status==='No show'?'#ffebee':'#f5f1e9';
+      const statusControl=!a.cancelled?'<select id="apptStatus'+i+'" aria-label="Appointment status"><option '+(status==='Booked'?'selected':'')+'>Booked</option><option '+(status==='Checked in'?'selected':'')+'>Checked in</option><option '+(status==='No show'?'selected':'')+'>No show</option></select>':esc(status);
+      return '<tr>'+[
+        a.date,a.time,a.name,a.mobile,a.treatment
+      ].map(v=>'<td>'+esc(v)+'</td>').join('')+
+      '<td style="background:'+color+';font-weight:bold">'+statusControl+'</td>'+
+      '<td><input type="date" id="reviewDate'+i+'" value="'+esc(a.reviewDate||'')+'" aria-label="Review visit date"></td>'+
+      '<td>'+(!a.cancelled?'<button class="good" onclick="saveFollowUp('+i+')">Save</button> <button class="danger" onclick="cancelAt('+i+')">Cancel</button>':'')+'</td></tr>';
+    }).join('');
+    document.getElementById('appointments').innerHTML='<div style="overflow-x:auto"><table><thead><tr><th>Date</th><th>Time</th><th>Name</th><th>Mobile</th><th>Treatment</th><th>Status</th><th>Review visit</th><th>Action</th></tr></thead><tbody>'+body+'</tbody></table></div>';
     showInline('appointmentsStatus','Appointments updated.','success');
+  }catch(e){showInline('appointmentsStatus',e.message||String(e),'error');}
+}
+async function saveFollowUp(index){
+  const a=appointments[index]; if(!a||a.cancelled)return;
+  try{
+    const status=document.getElementById('apptStatus'+index).value;
+    const reviewDate=document.getElementById('reviewDate'+index).value;
+    await rpc('updateAppointmentFollowUp',{date:a.date,time:a.time,mobile:a.mobile,status,reviewDate});
+    showInline('appointmentsStatus','Saved — '+status+'; review visit '+reviewDate+'.','success');
+    await loadAppointments();
   }catch(e){showInline('appointmentsStatus',e.message||String(e),'error');}
 }
 async function cancelAt(index){
