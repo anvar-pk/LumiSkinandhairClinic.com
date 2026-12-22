@@ -111,7 +111,7 @@ async function signIn(){
     document.getElementById('login').hidden=true; document.getElementById('app').style.display='block';
     document.getElementById('identity').textContent=x.username+' · '+x.role;
      startIdle(); load();
-  }catch(e){show(e.message||'Google authorization failed.','loginStatus');}
+  }catch(e){showStatus('loginStatus',e.message||'Google authorization failed.','error');}
   finally{button.disabled=false;}
 }
 function signOut(message='Signed out.'){
@@ -142,7 +142,7 @@ async function load(){
 }
 function handleError(e, target='loginStatus'){
   const message=e && e.message ? e.message : String(e);
-  show(message,target);
+  showStatus(target,message,'error');
   if(/session expired|access denied|sign in with|google account email is unavailable/i.test(message)) signOut(message);
 }
 function selectedDate(){
@@ -162,7 +162,12 @@ async function act(action){
       const detail=action==='blockDate'?'All appointment slots on '+date+' have been blocked. Patients cannot book appointments on this date.':'The date '+date+' has been reopened for appointments, subject to existing bookings and past-slot restrictions.';
       showStatus(statusTarget,result.changed?'Full date '+verb+'. '+detail:'No change. The full date is already '+(action==='blockDate'?'blocked.':'unblocked.'), 'success');
     }else{
-      showStatus(statusTarget,result.changed?'Availability updated.':'No change: the requested state already applies.','success');
+      const slot=document.getElementById('time').value;
+      const verb=action==='blockSlot'?'blocked':'unblocked';
+      showStatus(statusTarget,result.changed
+        ? 'Appointment slot '+slot+' on '+date+' '+verb+'.'
+        : 'No change. The appointment slot '+slot+' is already '+(action==='blockSlot'?'blocked.':'unblocked.'),
+        'success');
     }
     await load();
   }catch(e){
@@ -241,11 +246,15 @@ async function saveWeeklySchedule(){
       const closed=document.getElementById('dayClosed'+i).checked;
       weeklySchedule[i]={closed:closed,openMinute:closed?0:timeToMin(document.getElementById('dayOpen'+i).value),lastStartMinute:closed?0:timeToMin(document.getElementById('dayLast'+i).value)};
     });
-    show('Saving weekly schedule…','scheduleStatus');
+    showStatus('scheduleStatus','Saving weekly appointment schedule…','info');
     const result=await rpc('saveWeeklySchedule',{weeklySchedule});
     fillWeeklySchedule(result.settings.weeklySchedule);
-    show('Weekly appointment schedule saved. It will repeat every week.','scheduleStatus');
-  }catch(e){handleError(e,'scheduleStatus');}
+    showStatus('scheduleStatus','Weekly appointment schedule saved successfully. The updated opening hours will repeat every week.','success');
+  }catch(e){
+    const message=e&&e.message?e.message:String(e);
+    showStatus('scheduleStatus','Could not save the weekly appointment schedule. '+message,'error');
+    if(/session expired|access denied|sign in with|google account email is unavailable/i.test(message))signOut(message);
+  }
 }
 function esc(value){return String(value==null?'':value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 </script>
