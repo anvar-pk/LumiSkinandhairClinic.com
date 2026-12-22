@@ -195,7 +195,7 @@ function book_(d) {
       Sex: booking.sex,
       Treatment: booking.treatment,
       AppointmentDate: date,
-      AppointmentTime: time,
+      AppointmentTime: formatTimeForSheet_(time),
       Message: booking.message
     };
 
@@ -907,6 +907,34 @@ function clean_(v, n) { return String(v || '').trim().slice(0, n); }
 function parseTime_(v) { if (v instanceof Date) return formatTime_(v.getHours() * 60 + v.getMinutes()); const m = String(v || '').trim().match(/^(\d{1,2})[:.](\d{2})\s*(am|pm)?$/i); if (!m) return ''; let h = +m[1], min = +m[2], ap = (m[3] || '').toLowerCase(); if (ap) { if (h < 1 || h > 12 || min > 59) return ''; h = h % 12 + (ap === 'pm' ? 12 : 0); } if (h > 23 || min > 59) return ''; return formatTime_(h * 60 + min); }
 function normalizeTime_(v) { const parsed = parseTime_(v); if (!parsed) return ''; const m = parsed.match(/^(\d{1,2}):(\d{2})(am|pm)$/), h12 = +m[1], min = +m[2], ap = m[3]; const h = h12 % 12 + (ap === 'pm' ? 12 : 0), total = h * 60 + min, schedule = getSettings_(); if (total < schedule.openMinute || total > schedule.lastStartMinute || (total - schedule.openMinute) % CFG.interval) return ''; return parsed; }
 function formatTime_(m) { let h = Math.floor(m / 60), min = m % 60, ap = h >= 12 ? 'pm' : 'am'; h = h % 12 || 12; return h + ':' + String(min).padStart(2, '0') + ap; }
+function formatTimeForSheet_(value) {
+  const parsed = parseTime_(value);
+  if (!parsed) return '';
+  const m = parsed.match(/^(\d{1,2}):(\d{2})(am|pm)$/);
+  return m ? m[1] + ':' + m[2] + ' ' + m[3].toUpperCase() : '';
+}
+
+/**
+ * Run once from the Apps Script editor to convert existing appointment-time
+ * cells from 24-hour text to 12-hour text. Booking logic still parses both.
+ */
+function convertExistingAppointmentTimesTo12Hour() {
+  const sheet = responseSheet_();
+  const map = headerMap_(sheet, true);
+  const col = map.AppointmentTime + 1;
+  const lastRow = sheet.getLastRow();
+  if (lastRow < 2) return 'No appointment rows to convert.';
+  const range = sheet.getRange(2, col, lastRow - 1, 1);
+  const values = range.getValues();
+  const converted = values.map(([value]) => {
+    const parsed = parseTime_(value);
+    if (!parsed) return [value];
+    return [formatTimeForSheet_(parsed)];
+  });
+  range.setNumberFormat('@');
+  range.setValues(converted);
+  return 'Converted appointment times to 12-hour AM/PM text.';
+}
 function scheduleMinute_(value) { const parsed = parseTime_(value); if (!parsed) return null; const m = parsed.match(/^(\d{1,2}):(\d{2})(am|pm)$/); if (!m) return null; let hour = Number(m[1]) % 12; if (m[3] === 'pm') hour += 12; return hour * 60 + Number(m[2]); }
 function cellDate_(v) { if (v instanceof Date) return Utilities.formatDate(v, CFG.timezone, 'yyyy-MM-dd'); const s = String(v || '').trim(); if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s; const dm = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/); if (dm) return dm[3] + '-' + String(dm[2]).padStart(2, '0') + '-' + String(dm[1]).padStart(2, '0'); const d = new Date(s); return isNaN(d) ? '' : Utilities.formatDate(d, CFG.timezone, 'yyyy-MM-dd'); }
 function cellTime_(v) { return parseTime_(v); }
