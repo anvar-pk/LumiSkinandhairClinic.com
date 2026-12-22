@@ -365,6 +365,7 @@ function adminUi(token, action, args) {
   args = args || {};
   if (action === 'list' || action === 'touch') return action === 'list' ? listAdminData_(user) : { ok: true };
   if (action === 'appointments') { requirePermission_(user, 'appointments'); return listAppointments_(); }
+  if (action === 'updateAppointmentFollowUp') { requirePermission_(user, 'manageAppointments'); updateAppointmentFollowUp_(args, user.username); return { ok: true }; }
   if (action === 'cancelAppointment') { requirePermission_(user, 'manageAppointments'); cancelAppointment_(args, user.username); return { ok: true }; }
   if (action === 'activity') { requirePermission_(user, 'activity'); return listActivity_(); }
   if (action === 'compactControls') {
@@ -504,14 +505,66 @@ function listAdminData_(user) {
   return data;
 }
 function listAppointments_() {
-  const sheet = responseSheet_(), map = headerMap_(sheet, true), rows = sheet.getDataRange().getValues(), cancelled = cancelledAppointments_(), out = [];
+  const sheet = responseSheet_(), map = headerMap_(sheet, true), rows = sheet.getDataRange().getValues(), cancelled = cancelledAppointments_(), followUps = appointmentFollowUps_(), out = [];
   for (let r = 1; r < rows.length; r++) {
     const row = rows[r];
     if (!row.some(Boolean)) continue;
     const date = cellDate_(row[map.AppointmentDate]), time = cellTime_(row[map.AppointmentTime]), mobile = String(row[map.Mobile] || '');
-    out.push({ date: date, time: time, name: String(row[map.FullName] || ''), mobile: mobile, treatment: String(row[map.Treatment] || ''), email: String(row[map.Email] || ''), cancelled: cancelled.has(appointmentKey_(date, time, mobile)), key: appointmentKey_(date, time, mobile) });
+    const key = appointmentKey_(date, time, mobile), follow = followUps[key] || {};
+    out.push({ date: date, time: time, name: String(row[map.FullName] || ''), mobile: mobile, treatment: String(row[map.Treatment] || ''), email: String(row[map.Email] || ''), cancelled: cancelled.has(key), status: follow.status || 'Booked', reviewDate: follow.reviewDate || addDaysToDate_(date, 14), key: key });
   }
   return { appointments: out.slice(-500).reverse() };
+}
+function appointmentFollowUps_() {
+  const rows = appointmentsSheet_().getDataRange().getValues(), result = {};
+  for (let i = 1; i < rows.length; i++) {
+    const date = cellDate_(rows[i][0]), time = cellTime_(rows[i][1]), mobile = String(rows[i][2] || '');
+    if (!date || !time || !mobile) continue;
+    const key = appointmentKey_(date, time, mobile);
+    result[key] = { status: String(rows[i][3] || 'Booked'), reviewDate: cellDate_(rows[i][6]) || '' };
+  }
+  return result;
+}
+function updateAppointmentFollowUp_(args, username) {
+  const date = String(args.date || ''), time = normalizeTime_(args.time || ''), mobile = String(args.mobile || '').trim();
+  const status = String(args.status || 'Booked');
+  const reviewDate = String(args.reviewDate || '');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !time || !mobile) throw new Error('Choose a valid appointment.');
+  if (['Booked', 'Checked in', 'No show'].indexOf(status) < 0) throw new Error('Choose a valid appointment status.');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(reviewDate) || !validDateForReview_(reviewDate)) throw new Error('Enter a valid review date.');
+  const sheet = appointmentsSheet_(), rows = sheet.getDataRange().getValues(), key = appointmentKey_(date, time, mobile);
+  let rowIndex = -1;
+  for (let i = 1; i < rows.length; i++) {
+    if (appointmentKey_(cellDate_(rows[i][0]), cellTime_(rows[i][1]), String(rows[i][2] || '')) === key) { rowIndex = i + 1; break; }
+  }
+  const values = [date, time, mobile, status, username, new Date(), reviewDate];
+  if (rowIndex < 0) sheet.appendRow(values);
+  else sheet.getRange(rowIndex, 1, 1, values.length).setValues([values]);
+  audit_(username, 'UPDATE_APPOINTMENT_FOLLOW_UP', date + ' ' + time + ' · ' + status + ' · review ' + reviewDate);
+}
+function addDaysToDate_(date, days) {
+  const d = new Date(date + 'T12:00:00');
+  d.setDate(d.getDate() + days);
+  return Utilities.formatDate(d, CFG.timezone, 'yyyy-MM-dd');
+}
+function validDateForReview_(date) {
+  return /^\d{4}-\d{2}-\d{2}$/.test(date) && Utilities.formatDate(new Date(date + 'T12:00:00'), CFG.timezone, 'yyyy-MM-dd') === date;
+}
+function sendDailyReviewReminders_() {
+  const today = Utilities.formatDate(new Date(), CFG.timezone, 'yyyy-MM-dd');
+  const appointments = listAppointments_().appointments;
+  const due = appointments.filter(a => !a.cancelled && a.reviewDate === today);
+  if (!due.length) return 'No review visits due today.';
+  const body = 'Lumi review visits due today (' + today + ')\n\n' + due.map((a, i) =>
+    (i + 1) + '. ' + a.name + ' · ' + a.mobile + ' · Original appointment: ' + a.date + ' ' + a.time + ' · Treatment: ' + (a.treatment || 'Not specified') + ' · Status: ' + a.status
+  ).join('\n') + '\n\nDr. Shifa’s Lumi Skin & Hair Clinic';
+  MailApp.sendEmail({ to: 'lumiskinandhairclinic@gmail.com,shifa.maithutty@gmail.com', subject: 'Lumi review visits due today — ' + today, body: body });
+  return 'Sent ' + due.length + ' review visit reminders.';
+}
+function installDailyReviewReminderTrigger() {
+  ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'sendDailyReviewReminders_').forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('sendDailyReviewReminders_').timeBased().everyDays(1).atHour(8).inTimezone(CFG.timezone).create();
+  return 'Daily review reminder installed for approximately 8:00 AM Asia/Kolkata.';
 }
 function cancelAppointment_(args, username) {
   const date = String(args.date || ''), time = normalizeTime_(args.time || ''), mobile = String(args.mobile || '').trim();
@@ -597,7 +650,11 @@ function ensureAdminSheets_() { usersSheet_(); activitySheet_(); settingsSheet_(
 function usersSheet_() { return ensureSheet_(CFG.usersSheetName, ['Username', 'Role', 'Active', 'Salt', 'Password hash', 'Created by', 'Created at', 'Updated at']); }
 function activitySheet_() { return ensureSheet_(CFG.activitySheetName, ['Timestamp', 'Username', 'Action', 'Details']); }
 function settingsSheet_() { return ensureSheet_(CFG.settingsSheetName, ['Key', 'Value']); }
-function appointmentsSheet_() { return ensureSheet_(CFG.appointmentsSheetName, ['Date', 'Time', 'Mobile', 'Status', 'Changed by', 'Changed at']); }
+function appointmentsSheet_() {
+  const sheet = ensureSheet_(CFG.appointmentsSheetName, ['Date', 'Time', 'Mobile', 'Status', 'Changed by', 'Changed at', 'Review Date']);
+  if (sheet.getLastColumn() < 7) sheet.getRange(1, 7).setValue('Review Date');
+  return sheet;
+}
 function ensureSheet_(name, headers) { const ss = SpreadsheetApp.openById(CFG.spreadsheetId); let s = ss.getSheetByName(name); if (!s) { s = ss.insertSheet(name); s.appendRow(headers); } return s; }
 function audit_(username, action, details) { activitySheet_().appendRow([new Date(), username, action, String(details || '').slice(0, 500)]); }
 // Run this once from the Apps Script editor to set the requested default schedule.
