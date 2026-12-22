@@ -81,7 +81,7 @@ let idleTimer = null;
 let lastTouch = 0;
 
 function show(message, target='pageStatus'){ const el=document.getElementById(target); if(el){el.textContent=message||'';el.className='inline-status status-info';} }
-function showStatus(target,message,type='info'){const el=document.getElementById(target);if(!el)return;el.className='inline-status status-'+type;el.textContent=(type==='success'?'✓ DONE — ':type==='error'?'✕ FAILED — ':'')+message;}
+function showStatus(target,message,type='info'){document.querySelectorAll('#app .inline-status').forEach(item=>{item.textContent='';item.className='inline-status';});const el=document.getElementById(target);if(!el)return;el.className='inline-status status-'+type;el.textContent=(type==='success'?'✓ DONE — ':type==='error'?'✕ FAILED — ':'')+message;}
 const APPS_SCRIPT_ENDPOINT='https://script.google.com/macros/s/AKfycbz9YjE1w-X9EajD-1HM2bKneqhgNq4NGQbrL_UuS7L7j5-SxQ0iARC41tOgj6AVSOdc/exec';
 let pendingAdminRequests=new Map();
 function adminPost(payload){
