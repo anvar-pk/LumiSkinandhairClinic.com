@@ -32,8 +32,10 @@
 
     <section class="panel">
       <h2>Availability management</h2>
-      <p><button id="compactHistoryButton" class="danger" onclick="compactControlHistory()">Clean old Block/Unblock history</button></p>
+      <p><button id="compactHistoryButton" class="danger" onclick="compactControlHistory()">Clean old Block/Unblock history</button>
+      <button id="clearControlsButton" class="danger" onclick="clearAllBookingControls()">Clear all Block/Unblock entries</button></p>
       <div id="cleanupStatus" class="inline-status" role="status" aria-live="polite"></div>
+      <p class="hint">“Clean old history” keeps the latest state for each date/slot. “Clear all entries” removes every date and slot override so you can start fresh; the weekly schedule, appointment bookings and existing activity records are preserved.</p>
       <p class="hint">Normal schedule: 11:30 AM–7:30 PM, with the last appointment starting at 7:15 PM. Each appointment is 15 minutes.</p>
       <div class="row">
         <div class="field"><label for="date">Appointment date</label><input id="date" type="date"></div>
@@ -164,6 +166,23 @@ async function compactControlHistory(){
   }catch(e){
     const message=e&&e.message?e.message:String(e);
     showStatus('cleanupStatus','Cleanup failed. '+message,'error');
+    if(/session expired|access denied|sign in with|google account email is unavailable/i.test(message))signOut(message);
+  }finally{
+    button.disabled=false;
+  }
+}
+async function clearAllBookingControls(){
+  const button=document.getElementById('clearControlsButton');
+  if(!window.confirm('Clear ALL date and slot Block/Unblock entries? This removes every current date/slot override. The weekly schedule and appointment bookings will remain unchanged.'))return;
+  button.disabled=true;
+  try{
+    showStatus('cleanupStatus','Clearing all date and slot Block/Unblock entries…','info');
+    const result=await rpc('clearControls');
+    showStatus('cleanupStatus','All date/slot overrides cleared. '+result.cleared+' rows removed. Weekly schedule, appointment bookings and existing activity records were preserved.','success');
+    await load();
+  }catch(e){
+    const message=e&&e.message?e.message:String(e);
+    showStatus('cleanupStatus','Could not clear Block/Unblock entries. '+message,'error');
     if(/session expired|access denied|sign in with|google account email is unavailable/i.test(message))signOut(message);
   }finally{
     button.disabled=false;
