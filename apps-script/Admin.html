@@ -1,0 +1,303 @@
+<!doctype html>
+<html>
+<head>
+  <base target="_top">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body{font:16px Arial,sans-serif;background:#f5ede3;color:#3d2914;max-width:1000px;margin:24px auto;padding:0 14px}
+    main{background:#fff;border-radius:16px;padding:22px;box-shadow:0 5px 25px #8b451322}
+    h1,h2,h3{color:#8b4513}label{display:block;margin:12px 0 5px}
+    input,select,button{font:inherit;padding:10px;border:1px solid #d8c5b4;border-radius:8px;max-width:100%}
+    button{background:#8b4513;color:#fff;cursor:pointer;margin:5px 5px 5px 0;border:0}
+    button:disabled{opacity:.5;cursor:not-allowed}.danger{background:#76543d}.good{background:#476b43}
+    .panel{border-top:1px solid #eadfd5;padding-top:12px;margin-top:22px}
+    .status{min-height:24px;color:#664529;white-space:pre-wrap}.inline-status{min-height:22px;margin:8px 0 2px;padding:8px 10px;border-radius:7px;background:#f7f2ec;color:#664529;font-size:14px;white-space:pre-wrap}.inline-status:empty{display:none}.inline-status.success{background:#edf6eb;color:#285c2b}.inline-status.error{background:#fff0ed;color:#9b2c1b}.inline-status.pending{background:#fff8df;color:#75530a}.list{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65}
+    .row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}.field{min-width:180px}
+    #app{display:none}table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid #eadfd5;padding:8px;text-align:left}
+    .hint{color:#765f4b;font-size:13px}.login{padding:18px;background:#fbf7f2;border-radius:12px}
+    .page{display:none}.page.active{display:block}.navbtn{background:#476b43}
+  </style>
+</head>
+<body>
+<main>
+  <h1>Lumi appointment controls</h1>
+  <p id="status" class="status" role="status" aria-live="polite"></p>
+
+  <section id="login" class="login">
+    <h2>Admin sign-in</h2>
+    <p>Continue using the Google account <strong>lumiskinandhairclinic@gmail.com</strong>.</p>
+    <p class="hint">Google account authorization is checked by the server. If Google asks you to authorize the app, review and approve the requested access.</p>
+    <button id="googleSignIn" onclick="signIn()">Continue with Google</button>
+  </section>
+
+  <section id="app">
+    <div class="row"><strong id="identity"></strong><button class="danger" onclick="signOut()">Sign out</button></div>
+
+    <div id="controlPage" class="page active">
+      <section class="panel">
+        <h2>Appointment controls</h2>
+        <p class="hint">Manage individual dates and time slots. Each appointment is 15 minutes.</p>
+        <div class="row">
+          <div class="field"><label for="date">Appointment date</label><input id="date" type="date"></div>
+          <div class="field"><label for="time">Single 15-minute slot</label><select id="time"></select></div>
+        </div>
+        <p>
+          <button onclick="act('blockDate')">Block full date</button>
+          <button class="danger" onclick="act('unblockDate')">Unblock full date</button>
+        </p>
+        <p>
+          <button onclick="act('blockSlot')">Block selected slot</button>
+          <button class="danger" onclick="act('unblockSlot')">Unblock selected slot</button>
+        </p>
+        <div id="dateSlotStatus" class="inline-status" role="status" aria-live="polite"></div>
+        <h3>Block or unblock a time range</h3>
+        <div class="row">
+          <div class="field"><label for="rangeStart">From (inclusive)</label><select id="rangeStart"></select></div>
+          <div class="field"><label for="rangeEnd">Until (exclusive)</label><select id="rangeEnd"></select></div>
+        </div>
+        <p class="hint">Example: 2:00 PM to 4:00 PM blocks 2:00 PM, 2:15 PM, 2:30 PM and 2:45 PM.</p>
+        <p>
+          <button onclick="actRange('blockRange')">Block time range</button>
+          <button class="danger" onclick="actRange('unblockRange')">Unblock time range</button>
+        </p>
+        <div id="rangeStatus" class="inline-status" role="status" aria-live="polite"></div>
+      </section>
+
+      <section class="panel" id="settingsPanel">
+        <h2>Weekly appointment schedule</h2>
+        <p class="hint">Set each weekday once. The schedule repeats every week. Slots are 15 minutes.</p>
+        <div style="overflow-x:auto">
+          <table>
+            <thead><tr><th>Day</th><th>Closed</th><th>First slot</th><th>Last slot starts</th><th>Closing</th></tr></thead>
+            <tbody id="weeklyScheduleRows"></tbody>
+          </table>
+        </div>
+        <p><button onclick="saveWeeklySchedule()">Save weekly schedule</button></p>
+        <div id="weeklyStatus" class="inline-status" role="status" aria-live="polite"></div>
+      </section>
+
+      <section class="panel">
+        <h2>Appointments</h2>
+        <button onclick="loadAppointments()">Refresh appointments</button>
+        <div id="appointmentsStatus" class="inline-status" role="status" aria-live="polite"></div>
+        <div id="appointments"></div>
+      </section>
+
+      <section class="panel">
+        <button class="navbtn" onclick="openRecordsPage()">View blocked dates & activity logs →</button>
+      </section>
+    </div>
+
+    <div id="recordsPage" class="page">
+      <section class="panel">
+        <div class="row" style="justify-content:space-between">
+          <h2>Blocked dates & activity</h2>
+          <button class="navbtn" onclick="openControlPage()">← Back to admin controls</button>
+        </div>
+        <h3>Currently blocked dates and slots</h3>
+        <button onclick="loadBlockedRecords()">Refresh blocked dates</button>
+        <div id="blocks" class="list"></div>
+        <h3>Activity log</h3>
+        <button onclick="loadActivity()">Refresh activity</button>
+        <div id="activity" class="list"></div>
+      </section>
+    </div>
+  </section>
+</main>
+<script>
+'use strict';
+let token = '';
+let idleTimer = null;
+let lastTouch = 0;
+let appointments = [];
+
+function show(message){ document.getElementById('status').textContent = message || ''; }
+function showInline(id,message,type='pending'){
+  const el=document.getElementById(id); if(!el)return;
+  el.textContent=message||''; el.className='inline-status'+(message?' '+type:'');
+}
+function rpc(action,args={}){
+  return new Promise((resolve,reject)=>{
+    google.script.run.withSuccessHandler(resolve)
+      .withFailureHandler(e=>reject(new Error(e && e.message ? e.message : 'Request failed.')))
+      .adminUi(token,action,args);
+  });
+}
+function signIn(){
+  const button=document.getElementById('googleSignIn');
+  button.disabled=true; show('Verifying your Google account…');
+  google.script.run.withSuccessHandler(x=>{
+    button.disabled=false; token=x.token;
+    document.getElementById('login').hidden=true;
+    document.getElementById('app').style.display='block';
+    document.getElementById('identity').textContent=x.username+' · '+x.role;
+    show('Authorized. Admin session expires after 15 minutes of inactivity.');
+    startIdle(); load();
+  }).withFailureHandler(e=>{
+    button.disabled=false; show(e && e.message ? e.message : 'Google authorization failed.');
+  }).authorizeUi();
+}
+function signOut(message='Signed out.'){
+  const old=token; token=''; clearTimeout(idleTimer);
+  document.getElementById('app').style.display='none';
+  document.getElementById('login').hidden=false;
+  if(old) google.script.run.logoutUi(old);
+  show(message);
+}
+function startIdle(){
+  if(!token)return;
+  clearTimeout(idleTimer);
+  idleTimer=setTimeout(()=>signOut('Signed out after 15 minutes of inactivity.'),15*60*1000);
+  if(Date.now()-lastTouch>60000){
+    lastTouch=Date.now();
+    rpc('touch').catch(e=>{if(/session|access denied|authorized/i.test(e.message))signOut(e.message);});
+  }
+}
+['click','keydown','touchstart'].forEach(evt=>document.addEventListener(evt,()=>{if(token)startIdle();},{passive:true}));
+
+function openRecordsPage(){
+  document.getElementById('controlPage').classList.remove('active');
+  document.getElementById('recordsPage').classList.add('active');
+  loadRecordsPage();
+}
+function openControlPage(){
+  document.getElementById('recordsPage').classList.remove('active');
+  document.getElementById('controlPage').classList.add('active');
+}
+async function loadRecordsPage(){
+  await Promise.all([loadBlockedRecords(),loadActivity()]);
+}
+async function loadBlockedRecords(){
+  try{
+    const x=await rpc('list');
+    const lines=(x.dates||[]).map(d=>'Full date blocked: '+d)
+      .concat((x.slots||[]).map(s=>'Blocked slot: '+s.date+' · '+s.time));
+    document.getElementById('blocks').textContent=lines.join('\n')||'No dates or slots are currently blocked.';
+  }catch(e){handleError(e);}
+}
+
+async function load(){
+  try{
+    const x=await rpc('list');
+    fillSlotTimes(x.schedule);
+    fillWeeklySchedule(x.schedule.weeklySchedule || defaultWeeklySchedule());
+    loadAppointments();
+    // Activity history is loaded on demand to make the admin screen ready sooner.
+  }catch(e){handleError(e);}
+}
+function handleError(e){
+  const message=e && e.message ? e.message : String(e);
+  show(message);
+  if(/session expired|access denied|sign in with|google account email is unavailable/i.test(message)) signOut(message);
+}
+function selectedDate(){
+  const date=document.getElementById('date').value;
+  if(!date)throw new Error('Please select an appointment date.');
+  return date;
+}
+async function act(action){
+  try{
+    showInline('dateSlotStatus','Updating availability…','pending');
+    const result=await rpc(action,{date:selectedDate(),time:document.getElementById('time').value});
+    showInline('dateSlotStatus',result.changed?'Done — availability updated and recorded.':'No change — the requested state already applies.','success');
+    await load();
+  }catch(e){showInline('dateSlotStatus',e.message||String(e),'error');}
+}
+async function actRange(action){
+  try{
+    const start=document.getElementById('rangeStart').value;
+    const end=document.getElementById('rangeEnd').value;
+    if(!start||!end)throw new Error('Select both range times.');
+    showInline('rangeStatus','Updating time range…','pending');
+    const result=await rpc(action,{date:selectedDate(),startTime:start,endTime:end});
+    showInline('rangeStatus',result.changed?'Done — updated '+result.changedCount+' appointment slots.':'No change — the requested state already applies.','success');
+    await load();
+  }catch(e){showInline('rangeStatus',e.message||String(e),'error');}
+}
+async function loadAppointments(){
+  try{
+    showInline('appointmentsStatus','Loading appointments…','pending');
+    const x=await rpc('appointments'); appointments=x.appointments||[];
+    const body=appointments.map((a,i)=>'<tr>'+[
+      a.date,a.time,a.name,a.mobile,a.treatment,a.cancelled?'Cancelled':'Booked'
+    ].map(v=>'<td>'+esc(v)+'</td>').join('')+
+    '<td>'+(!a.cancelled?'<button class="danger" onclick="cancelAt('+i+')">Cancel</button>':'')+'</td></tr>').join('');
+    document.getElementById('appointments').innerHTML='<div style="overflow-x:auto"><table><thead><tr><th>Date</th><th>Time</th><th>Name</th><th>Mobile</th><th>Treatment</th><th>Status</th><th>Action</th></tr></thead><tbody>'+body+'</tbody></table></div>';
+    showInline('appointmentsStatus','Appointments updated.','success');
+  }catch(e){showInline('appointmentsStatus',e.message||String(e),'error');}
+}
+async function cancelAt(index){
+  const a=appointments[index];
+  if(!a||a.cancelled||!confirm('Cancel this appointment? The original response row will be retained.'))return;
+  try{
+    await rpc('cancelAppointment',{date:a.date,time:a.time,mobile:a.mobile});
+    showInline('appointmentsStatus','Done — appointment cancelled. The original response row was retained.','success');
+    await loadAppointments();
+  }catch(e){showInline('appointmentsStatus',e.message||String(e),'error');}
+}
+function fillSlotTimes(schedule){
+  const slots=[],ends=[];
+  for(let m=schedule.openMinute;m<=schedule.lastStartMinute;m+=15){
+    const t=formatTime(m); slots.push('<option value="'+t+'">'+t+'</option>'); ends.push('<option value="'+t+'">'+t+'</option>');
+  }
+  ends.push('<option value="'+formatTime(schedule.lastStartMinute+15)+'">'+formatTime(schedule.lastStartMinute+15)+'</option>');
+  document.getElementById('time').innerHTML=slots.join('');
+  document.getElementById('rangeStart').innerHTML=slots.join('');
+  document.getElementById('rangeEnd').innerHTML=ends.join('');
+}
+function formatTime(m){let h=Math.floor(m/60),min=m%60,ap=h>=12?'pm':'am';h=h%12||12;return h+':'+String(min).padStart(2,'0')+ap;}
+const WEEKDAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+function defaultWeeklySchedule(){
+  const result={};
+  WEEKDAYS.forEach((day,i)=>result[i]=({closed:i===0,openMinute:[690,990,990,990,690,990,690][i],lastStartMinute:1155}));
+  return result;
+}
+function minToTime(m){return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');}
+function timeToMin(s){if(!s)throw new Error('Enter a valid time.');const p=s.split(':').map(Number);return p[0]*60+p[1];}
+function fillWeeklySchedule(schedule){
+  const body=document.getElementById('weeklyScheduleRows');
+  body.innerHTML=WEEKDAYS.map((day,i)=>{
+    const item=schedule[i]||defaultWeeklySchedule()[i];
+    const closed=!!item.closed;
+    const open=closed?'16:30':minToTime(item.openMinute);
+    const last=closed?'19:15':minToTime(item.lastStartMinute);
+    return '<tr><td>'+day+'</td><td><input aria-label="'+day+' closed" type="checkbox" id="dayClosed'+i+'" '+(closed?'checked':'')+' onchange="toggleDay('+i+')"></td><td><input aria-label="'+day+' first slot" type="time" step="900" id="dayOpen'+i+'" value="'+open+'" '+(closed?'disabled':'')+'></td><td><input aria-label="'+day+' last slot starts" type="time" step="900" id="dayLast'+i+'" value="'+last+'" '+(closed?'disabled':'')+'></td><td id="dayCloseLabel'+i+'">'+(closed?'—':minToTime(item.lastStartMinute+15))+'</td></tr>';
+  }).join('');
+  WEEKDAYS.forEach((day,i)=>{
+    document.getElementById('dayOpen'+i).addEventListener('change',()=>updateClosing(i));
+    document.getElementById('dayLast'+i).addEventListener('change',()=>updateClosing(i));
+  });
+}
+function toggleDay(i){
+  const closed=document.getElementById('dayClosed'+i).checked;
+  document.getElementById('dayOpen'+i).disabled=closed;
+  document.getElementById('dayLast'+i).disabled=closed;
+  document.getElementById('dayCloseLabel'+i).textContent=closed?'—':minToTime(timeToMin(document.getElementById('dayLast'+i).value)+15);
+}
+function updateClosing(i){
+  const value=document.getElementById('dayLast'+i).value;
+  if(value)document.getElementById('dayCloseLabel'+i).textContent=minToTime(timeToMin(value)+15);
+}
+async function saveWeeklySchedule(){
+  try{
+    const weeklySchedule={};
+    WEEKDAYS.forEach((day,i)=>{
+      const closed=document.getElementById('dayClosed'+i).checked;
+      weeklySchedule[i]={closed:closed,openMinute:closed?0:timeToMin(document.getElementById('dayOpen'+i).value),lastStartMinute:closed?0:timeToMin(document.getElementById('dayLast'+i).value)};
+    });
+    showInline('weeklyStatus','Saving weekly schedule…','pending');
+    const result=await rpc('saveWeeklySchedule',{weeklySchedule});
+    fillWeeklySchedule(result.settings.weeklySchedule);
+    showInline('weeklyStatus','Done — weekly appointment schedule saved. It will repeat every week.','success');
+  }catch(e){showInline('weeklyStatus',e.message||String(e),'error');}
+}
+async function loadActivity(){
+  try{
+    const x=await rpc('activity');
+    document.getElementById('activity').textContent=(x.activity||[]).map(a=>a.at+' · '+a.username+' · '+a.action+' · '+a.details).join('\n')||'No activity recorded.';
+  }catch(e){handleError(e);}
+}
+function esc(value){return String(value==null?'':value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+</script>
+</body>
+</html>
