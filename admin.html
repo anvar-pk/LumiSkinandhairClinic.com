@@ -172,15 +172,25 @@ async function act(action){
   }
 }
 async function actRange(action){
+  const verb=action==='blockRange'?'blocked':'unblocked';
   try{
     const start=document.getElementById('rangeStart').value;
     const end=document.getElementById('rangeEnd').value;
     if(!start||!end)throw new Error('Select both range times.');
-    show('Updating time range…','rangeStatus');
-    const result=await rpc(action,{date:selectedDate(),startTime:start,endTime:end});
-    show(result.changed?'Updated '+result.changedCount+' appointment slots.':'No change: the requested state already applies.','rangeStatus');
+    if(timeToMin(end)<timeToMin(start))throw new Error('End time must be later than or equal to start time.');
+    const date=selectedDate();
+    showStatus('rangeStatus','Updating time range…','info');
+    const result=await rpc(action,{date,startTime:start,endTime:end});
+    showStatus('rangeStatus',result.changed
+      ? result.changedCount+' appointment slots '+verb+' for '+date+' from '+start+' through '+end+'.'
+      : 'No change. The selected time range is already '+(action==='blockRange'?'blocked.':'unblocked.'),
+      'success');
     await load();
-  }catch(e){handleError(e,'rangeStatus');}
+  }catch(e){
+    const message=e&&e.message?e.message:String(e);
+    showStatus('rangeStatus','Could not '+(action==='blockRange'?'block':'unblock')+' the selected time range. '+message,'error');
+    if(/session expired|access denied|sign in with|google account email is unavailable/i.test(message))signOut(message);
+  }
 }
 function fillSlotTimes(schedule){
   const slots=[],ends=[];
