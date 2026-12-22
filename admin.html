@@ -13,7 +13,7 @@
     .status{min-height:24px;color:#664529;white-space:pre-wrap}.list{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65}
     .row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}.field{min-width:180px}
     #app{display:none}table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid #eadfd5;padding:8px;text-align:left}
-    .hint{color:#765f4b;font-size:13px}.login{padding:18px;background:#fbf7f2;border-radius:12px}.inline-status{min-height:22px;margin:8px 0 0;padding:7px 10px;border-radius:7px;background:#f8f4ef;color:#664529;font-size:14px;white-space:pre-wrap}.navlink{display:inline-block;padding:10px 14px;background:#76543d;color:#fff;border-radius:8px;text-decoration:none;margin:12px 0}
+    .hint{color:#765f4b;font-size:13px}.login{padding:18px;background:#fbf7f2;border-radius:12px}.inline-status{min-height:22px;margin:8px 0 0;padding:9px 11px;border-radius:7px;background:#f8f4ef;color:#664529;font-size:14px;white-space:pre-wrap}.inline-status.status-success{background:#edf8ef;border:1px solid #9acda2;color:#18752c;font-weight:600}.inline-status.status-error{background:#fff0f0;border:1px solid #e2a0a0;color:#c62828;font-weight:600}.inline-status.status-info{background:#f8f4ef;border:1px solid #e4d8cc;color:#664529}.navlink{display:inline-block;padding:10px 14px;background:#76543d;color:#fff;border-radius:8px;text-decoration:none;margin:12px 0}
   </style>
 </head>
 <body>
@@ -80,7 +80,8 @@ let token = '';
 let idleTimer = null;
 let lastTouch = 0;
 
-function show(message, target='pageStatus'){ const el=document.getElementById(target); if(el) el.textContent=message||''; }
+function show(message, target='pageStatus'){ const el=document.getElementById(target); if(el){el.textContent=message||'';el.className='inline-status status-info';} }
+function showStatus(target,message,type='info'){const el=document.getElementById(target);if(!el)return;el.className='inline-status status-'+type;el.textContent=(type==='success'?'✓ DONE — ':type==='error'?'✕ FAILED — ':'')+message;}
 const APPS_SCRIPT_ENDPOINT='https://script.google.com/macros/s/AKfycbz9YjE1w-X9EajD-1HM2bKneqhgNq4NGQbrL_UuS7L7j5-SxQ0iARC41tOgj6AVSOdc/exec';
 let pendingAdminRequests=new Map();
 function adminPost(payload){
@@ -150,13 +151,25 @@ function selectedDate(){
   return date;
 }
 async function act(action){
+  const isDateAction=action==='blockDate'||action==='unblockDate';
+  const statusTarget=isDateAction?'dateStatus':'slotStatus';
   try{
-    const statusTarget=(action==='blockDate'||action==='unblockDate')?'dateStatus':'slotStatus';
-    show('Updating availability…',statusTarget);
-    const result=await rpc(action,{date:selectedDate(),time:document.getElementById('time').value});
-    show(result.changed?'Availability updated.':'No change: the requested state already applies.',statusTarget);
+    showStatus(statusTarget,'Updating availability…','info');
+    const date=selectedDate();
+    const result=await rpc(action,{date,time:document.getElementById('time').value});
+    if(isDateAction){
+      const verb=action==='blockDate'?'blocked':'unblocked';
+      const detail=action==='blockDate'?'All appointment slots on '+date+' have been blocked. Patients cannot book appointments on this date.':'The date '+date+' has been reopened for appointments, subject to existing bookings and past-slot restrictions.';
+      showStatus(statusTarget,result.changed?'Full date '+verb+'. '+detail:'No change. The full date is already '+(action==='blockDate'?'blocked.':'unblocked.'), 'success');
+    }else{
+      showStatus(statusTarget,result.changed?'Availability updated.':'No change: the requested state already applies.','success');
+    }
     await load();
-  }catch(e){handleError(e,(action==='blockDate'||action==='unblockDate')?'dateStatus':'slotStatus');}
+  }catch(e){
+    const message=e&&e.message?e.message:String(e);
+    showStatus(statusTarget,(isDateAction?'Could not '+(action==='blockDate'?'block':'unblock')+' the selected date. ':'')+message,'error');
+    if(/session expired|access denied|sign in with|google account email is unavailable/i.test(message))signOut(message);
+  }
 }
 async function actRange(action){
   try{
