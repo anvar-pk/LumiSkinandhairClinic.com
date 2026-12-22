@@ -78,7 +78,28 @@ footer{text-align:center;color:var(--muted);padding:20px;border-top:1px solid rg
   const endpoint=form.action, time=document.getElementById('appointmentTime'), slotGrid=document.getElementById('slotGrid');
   const now=new Date(); date.min=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
   const syncSexOther=()=>{sexOther.disabled=sex.value!=='__other_option__';}; sex.addEventListener('change',syncSexOther); syncSexOther();
-  function loadSlots(){time.value='';slotGrid.innerHTML='<p class="hint">Loading available times…</p>';if(!date.value){slotGrid.innerHTML='<p class="hint">Select a date first to view available times.</p>';return;}const cb='lumiSlots_'+Date.now();window[cb]=data=>{delete window[cb];script.remove();slotGrid.innerHTML='';const slots=data.slots||[];if(!slots.length){slotGrid.innerHTML='<p class="hint" style="font-weight:700;font-size:15px;color:#8c2f1c">Sorry, selected date slots are not available. Please contact Clinic <a href="tel:9606694478" style="font-weight:700;color:#8c2f1c">9606694478</a>.</p>';return;}slots.forEach(v=>{const b=document.createElement('button');b.type='button';b.className='slot-button';b.textContent=v;b.setAttribute('aria-pressed','false');b.addEventListener('click',()=>{slotGrid.querySelectorAll('.slot-button').forEach(x=>{x.setAttribute('aria-pressed','false');});b.setAttribute('aria-pressed','true');time.value=v;});slotGrid.appendChild(b);});};const script=document.createElement('script');script.src=endpoint+'?action=availability&date='+encodeURIComponent(date.value)+'&callback='+cb;script.onerror=()=>{delete window[cb];slotGrid.innerHTML='<p class="hint">Availability unavailable — call the clinic.</p>';};document.head.appendChild(script);}
+  function localDateString(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');}
+  function slotMinutes(value){
+    const match=String(value).trim().match(/^(\\d{1,2}):(\\d{2})\\s*(AM|PM)?$/i);
+    if(!match)return null;
+    let hour=Number(match[1]),minute=Number(match[2]);
+    if(minute>59||hour>23)return null;
+    const meridiem=(match[3]||'').toUpperCase();
+    if(meridiem){if(hour<1||hour>12)return null;hour=hour%12+(meridiem==='PM'?12:0);}
+    return hour*60+minute;
+  }
+  function remainingSlots(slots){
+    if(date.value!==localDateString(new Date()))return slots;
+    const now=new Date(),currentMinute=now.getHours()*60+now.getMinutes();
+    return slots.filter(v=>{const minutes=slotMinutes(v);return minutes===null||minutes>currentMinute;});
+  }
+  function renderSlots(slots){
+    time.value='';slotGrid.innerHTML='';
+    if(!slots.length){slotGrid.innerHTML='<p class="hint" style="font-weight:700;font-size:15px;color:#8c2f1c">Sorry, selected date slots are not available. Please contact Clinic <a href="tel:9606694478" style="font-weight:700;color:#8c2f1c">9606694478</a>.</p>';return;}
+    slots.forEach(v=>{const b=document.createElement('button');b.type='button';b.className='slot-button';b.textContent=v;b.setAttribute('aria-pressed','false');b.addEventListener('click',()=>{slotGrid.querySelectorAll('.slot-button').forEach(x=>{x.setAttribute('aria-pressed','false');});b.setAttribute('aria-pressed','true');time.value=v;});slotGrid.appendChild(b);});
+  }
+  function loadSlots(){time.value='';slotGrid.innerHTML='<p class="hint">Loading available times…</p>';if(!date.value){slotGrid.innerHTML='<p class="hint">Select a date first to view available times.</p>';return;}const cb='lumiSlots_'+Date.now();const script=document.createElement('script');window[cb]=data=>{delete window[cb];script.remove();renderSlots(remainingSlots(data.slots||[]));};script.src=endpoint+'?action=availability&date='+encodeURIComponent(date.value)+'&callback='+cb;script.onerror=()=>{delete window[cb];slotGrid.innerHTML='<p class="hint">Availability unavailable — call the clinic.</p>';};document.head.appendChild(script);}
+  setInterval(()=>{if(date.value&&date.value===localDateString(new Date())){const buttons=Array.from(slotGrid.querySelectorAll('.slot-button'));if(buttons.length){const remaining=remainingSlots(buttons.map(b=>b.textContent));if(remaining.length!==buttons.length){const selected=time.value;if(selected&&!remaining.includes(selected))time.value='';renderSlots(remaining);}}}},30000);
   date.addEventListener('change',loadSlots);
   let pending=false,timeoutId,activeRequestId='';
   window.addEventListener('message',function(e){if(!e.data||!e.data.lumiBooking||!pending||!activeRequestId||e.data.lumiBooking.requestId!==activeRequestId)return;clearTimeout(timeoutId);pending=false;activeRequestId='';if(e.data.lumiBooking.ok){form.style.display='none';success.style.display='block';document.querySelector('.form-logo').style.display='none';document.querySelector('.intro').scrollIntoView({behavior:'smooth',block:'start'});}else{button.disabled=false;button.textContent='Request Appointment';error.innerHTML='<strong>Sorry, selected date slots are not available. Please contact Clinic <a href="tel:9606694478">9606694478</a>.</strong>';error.style.display='block';loadSlots();}});
