@@ -526,7 +526,10 @@ function appointmentFollowUps_() {
   return result;
 }
 function updateAppointmentFollowUp_(args, username) {
-  const date = String(args.date || ''), time = normalizeTime_(args.time || ''), mobile = String(args.mobile || '').trim();
+  // Existing appointments may be outside today's configured weekly schedule.
+  // Validate the stored time format only; do not apply booking-slot restrictions
+  // when staff are updating an already-created appointment.
+  const date = String(args.date || ''), time = parseTime_(args.time || ''), mobile = String(args.mobile || '').trim();
   const status = String(args.status || 'Booked');
   const reviewDate = String(args.reviewDate || '');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !time || !mobile) throw new Error('Choose a valid appointment.');
