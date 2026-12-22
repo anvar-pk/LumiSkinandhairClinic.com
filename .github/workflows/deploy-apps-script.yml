@@ -7,7 +7,6 @@ on:
       - main
     paths:
       - "apps-script/**"
-      - ".github/workflows/deploy-apps-script.yml"
 
 permissions:
   contents: read
