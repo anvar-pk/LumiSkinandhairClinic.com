@@ -40,6 +40,32 @@ textarea{min-height:110px;resize:vertical}input:focus,select:focus,textarea:focu
 footer{text-align:center;color:var(--muted);padding:20px;border-top:1px solid rgba(139,69,19,.12);font-size:13px}
 @media(max-width:600px){.header-inner{padding:10px 13px}.brand-logo{height:48px}.back-link{font-size:12px;padding:9px 11px}main{padding:27px 13px 38px}.form-card{border-radius:16px}.form-grid{grid-template-columns:minmax(0,1fr);gap:0}.field-wide{grid-column:auto}}
 </style>
+
+<style>
+/* Lumi elegant public-page motion system. No layout or theme overrides. */
+.lumi-motion .lumi-reveal{
+  opacity:0;
+  transform:translate3d(0,12px,0);
+  transition:opacity 650ms ease,transform 650ms cubic-bezier(.2,.7,.2,1);
+  transition-delay:var(--lumi-delay,0ms);
+  will-change:opacity,transform;
+}
+.lumi-motion .lumi-reveal.lumi-visible{opacity:1;transform:translate3d(0,0,0)}
+.lumi-motion img.lumi-reveal{transform:translate3d(0,8px,0) scale(.99)}
+.lumi-motion img.lumi-reveal.lumi-visible{transform:translate3d(0,0,0) scale(1)}
+.lumi-motion .lumi-card-hover{transition:transform 220ms ease,box-shadow 220ms ease}
+.lumi-motion .lumi-card-hover:hover{transform:translateY(-4px)}
+.lumi-motion a, .lumi-motion button, .lumi-motion input, .lumi-motion select, .lumi-motion textarea{
+  transition:color 180ms ease,background-color 180ms ease,border-color 180ms ease,box-shadow 180ms ease,transform 180ms ease;
+}
+.lumi-motion .slot,.lumi-motion .slot-button{transition:background-color 180ms ease,border-color 180ms ease,color 180ms ease,transform 180ms ease}
+.lumi-motion .slot:active,.lumi-motion .slot-button:active{transform:scale(.985)}
+@media(prefers-reduced-motion:reduce){
+  .lumi-motion .lumi-reveal{opacity:1!important;transform:none!important;transition:none!important;will-change:auto}
+  .lumi-motion .lumi-card-hover:hover,.lumi-motion .slot:active,.lumi-motion .slot-button:active{transform:none}
+  .lumi-motion *, .lumi-motion *::before, .lumi-motion *::after{scroll-behavior:auto!important}
+}
+</style>
 </head>
 <body>
 <header class="site-header"><div class="header-inner"><a class="brand" href="https://lumiskinandhairclinic.com/" aria-label="Lumi homepage"><img class="brand-logo" src="https://lumiskinandhairclinic.com/lumi-logo.png" alt="Dr. Shifa's Lumi Skin and Hair Clinic"></a><a class="back-link" href="https://lumiskinandhairclinic.com/">← Back to Homepage</a></div></header>
@@ -122,6 +148,46 @@ footer{text-align:center;color:var(--muted);padding:20px;border-top:1px solid rg
    loading=false;button.disabled=false;button.textContent='Request Appointment';error.textContent=(err&&err.message)||'Unable to submit. Please call 9606694478.';error.style.display='block';
   }).submitAppointmentRequest(data);
  });
+})();
+</script>
+
+<script>
+/* Lumi elegant public-page motion controller. Progressive enhancement only. */
+(function(){
+  'use strict';
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(reduce||!('IntersectionObserver' in window))return;
+  var selectors=[
+    '.hero','main > h1','main > section','main > .section','main > .form-card',
+    '.services-grid > *','.gallery-grid > *','.doctor-photo-gallery > *',
+    '.grid > .card','.service-card','.form-card','.form-logo',
+    'main > form','main form','footer'
+  ];
+  var nodes=[];
+  selectors.forEach(function(selector){
+    document.querySelectorAll(selector).forEach(function(node){
+      if(nodes.indexOf(node)===-1)nodes.push(node);
+    });
+  });
+  if(!nodes.length)return;
+  document.documentElement.classList.add('lumi-motion');
+  var index=0;
+  nodes.forEach(function(node){
+    node.classList.add('lumi-reveal');
+    if(node.matches('.service-card,.gallery-grid > *, .services-grid > *, .grid > .card'))node.classList.add('lumi-card-hover');
+    node.style.setProperty('--lumi-delay',Math.min((index%5)*65,260)+'ms');
+    index++;
+  });
+  var observer=new IntersectionObserver(function(entries){
+    entries.forEach(function(entry){
+      if(entry.isIntersecting){
+        entry.target.classList.add('lumi-visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  },{threshold:0.08,rootMargin:'0px 0px -35px 0px'});
+  nodes.forEach(function(node){observer.observe(node)});
+  window.addEventListener('pageshow',function(){nodes.forEach(function(node){if(node.getBoundingClientRect().top<window.innerHeight)node.classList.add('lumi-visible')})},{once:true});
 })();
 </script>
 </body>
