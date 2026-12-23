@@ -5,6 +5,11 @@
 <title>Lumi Admin Records</title>
 <style>
 *{box-sizing:border-box}body{font:16px Arial,sans-serif;background:#f5ede3;color:#3d2914;max-width:1000px;margin:24px auto;padding:0 14px}main{background:#fff;border-radius:16px;padding:22px;box-shadow:0 5px 25px #8b451322}h1,h2{color:#8b4513}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.panel{border-top:1px solid #eadfd5;padding-top:16px;margin-top:22px}.status{min-height:24px;margin:10px 0;padding:8px 10px;background:#f8f4ef;border-radius:7px;color:#664529;white-space:pre-wrap}.list{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7}button,a{font:inherit;padding:10px 14px;border:0;border-radius:8px;background:#8b4513;color:white;cursor:pointer;text-decoration:none}.danger{background:#76543d}.hint{color:#765f4b;font-size:13px}.login{padding:18px;background:#fbf7f2;border-radius:12px}#app{display:none}
+
+/* iPhone Safari: keep the final records clear of the bottom browser toolbar. */
+html{min-height:100%;scroll-padding-bottom:calc(120px + env(safe-area-inset-bottom))}
+body{min-height:100vh;min-height:100svh;padding-bottom:calc(120px + env(safe-area-inset-bottom))}
+@supports(height:100dvh){body{min-height:100dvh}}
 </style></head>
 <body><main>
 <h1>Lumi admin records</h1>
