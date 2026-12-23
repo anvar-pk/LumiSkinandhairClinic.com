@@ -81,7 +81,7 @@ footer{text-align:center;color:var(--muted);padding:20px;border-top:1px solid rg
   const syncSexOther=()=>{sexOther.disabled=sex.value!=='__other_option__';}; sex.addEventListener('change',syncSexOther); syncSexOther();
   function localDateString(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');}
   function slotMinutes(value){
-    const match=String(value).trim().match(/^(\\d{1,2}):(\\d{2})\\s*(AM|PM)?$/i);
+    const match=String(value).trim().match(/^(\d{1,2}):(\d{2})\s*(AM|PM)?$/i);
     if(!match)return null;
     let hour=Number(match[1]),minute=Number(match[2]);
     if(minute>59||hour>23)return null;
