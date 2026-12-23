@@ -40,7 +40,7 @@ function doGet(e) {
       payload = availabilityDiagnostics_((e && e.parameter && e.parameter.date) || '');
     } else {
       payload = action === 'availability'
-        ? { ok: true, slots: getAvailability_((e && e.parameter && e.parameter.date) || '') }
+        ? { ok: true, slots: getAvailability_((e && e.parameter && e.parameter.date) || '', true) }
         : { ok: true, service: 'Lumi Appointment Availability' };
     }
   } catch (err) {
