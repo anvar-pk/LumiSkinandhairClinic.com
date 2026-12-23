@@ -105,32 +105,17 @@ footer{text-align:center;color:var(--muted);padding:20px;border-top:1px solid rg
     if(!date.value){slotGrid.innerHTML='<p class="hint">Select a date first to view available times.</p>';return;}
     availabilityRequestId++;
     const currentRequest=availabilityRequestId;
-    const requestId=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
-    const frameName='lumiAvailabilityFrame_'+Date.now()+'_'+currentRequest;
-    const requestFrame=document.createElement('iframe');
-    requestFrame.name=frameName;
-    requestFrame.title='Availability response';
-    requestFrame.setAttribute('aria-hidden','true');
-    requestFrame.style.cssText='position:absolute;width:1px;height:1px;left:-9999px;border:0';
-    const requestForm=document.createElement('form');
-    requestForm.method='POST';
-    requestForm.action=endpoint;
-    requestForm.target=frameName;
-    requestForm.style.display='none';
-    const fields={action:'availability',date:date.value,requestId:requestId};
-    Object.keys(fields).forEach(key=>{
-      const input=document.createElement('input');
-      input.type='hidden';input.name=key;input.value=fields[key];
-      requestForm.appendChild(input);
-    });
+    const callbackName='lumiAvailabilityCallback_'+Date.now()+'_'+currentRequest;
+    const script=document.createElement('script');
+    script.async=true;
     let finished=false,totalTimer;
     const cleanup=()=>{
       if(finished)return;
       finished=true;
       clearTimeout(totalTimer);
-      window.removeEventListener('message',onFrameMessage);
-      requestForm.remove();
-      requestFrame.remove();
+      try{delete window[callbackName];}catch(_){window[callbackName]=undefined;}
+      script.onerror=null;
+      script.remove();
     };
     const finish=result=>{
       if(finished)return;
@@ -142,21 +127,20 @@ footer{text-align:center;color:var(--muted);padding:20px;border-top:1px solid rg
       }
       renderSlots(remainingSlots(result.slots));
     };
-    const onFrameMessage=event=>{
-      const data=event.data;
-      if(data&&data.lumiAvailability&&data.lumiAvailability.requestId===requestId){
-        finish(data.lumiAvailability);
-      }
+    window[callbackName]=finish;
+    script.onerror=()=>{
+      if(finished)return;
+      cleanup();
+      if(currentRequest===availabilityRequestId)slotGrid.innerHTML='<p class="hint" role="status">Clinic availability service is not responding. Please call 9606694478.</p>';
     };
-    window.addEventListener('message',onFrameMessage);
-    document.body.appendChild(requestFrame);
-    document.body.appendChild(requestForm);
-    requestForm.submit();
+    const query='?action=availability&date='+encodeURIComponent(date.value)+'&callback='+encodeURIComponent(callbackName)+'&_='+Date.now();
+    script.src=endpoint+query;
+    document.head.appendChild(script);
     totalTimer=setTimeout(()=>{
       if(finished)return;
       cleanup();
       if(currentRequest===availabilityRequestId)slotGrid.innerHTML='<p class="hint" role="status">Clinic availability service is not responding. Please call 9606694478.</p>';
-    },20000);
+    },15000);
   }
   setInterval(()=>{if(date.value&&date.value===localDateString(new Date())){const buttons=Array.from(slotGrid.querySelectorAll('.slot-button'));if(buttons.length){const remaining=remainingSlots(buttons.map(b=>b.textContent));if(remaining.length!==buttons.length){const selected=time.value;if(selected&&!remaining.includes(selected))time.value='';renderSlots(remaining);}}}},30000);
   date.addEventListener('change',loadSlots);
