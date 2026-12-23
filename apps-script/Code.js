@@ -36,9 +36,13 @@ function doGet(e) {
   const callback = String((e && e.parameter && e.parameter.callback) || '');
   let payload;
   try {
-    payload = action === 'availability'
-      ? { ok: true, slots: getAvailability_((e && e.parameter && e.parameter.date) || '') }
-      : { ok: true, service: 'Lumi Appointment Availability' };
+    if (action === 'availabilityDebug') {
+      payload = availabilityDiagnostics_((e && e.parameter && e.parameter.date) || '');
+    } else {
+      payload = action === 'availability'
+        ? { ok: true, slots: getAvailability_((e && e.parameter && e.parameter.date) || '') }
+        : { ok: true, service: 'Lumi Appointment Availability' };
+    }
   } catch (err) {
     // Always return a valid JSON/JSONP response so the booking page can show
     // a real service error instead of mistaking it for an empty schedule.
@@ -85,6 +89,50 @@ function doPost(e) {
   const message = JSON.stringify({ [channel]: result }).replace(/</g, '\\u003c');
   return HtmlService.createHtmlOutput('<!doctype html><meta charset="utf-8"><script>window.top.postMessage(' + message + ', "*");</script>')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+}
+
+
+/**
+ * Safe, read-only diagnostics for availability configuration.
+ * Does not expose patient names, phone numbers, emails, or appointment rows.
+ */
+function availabilityDiagnostics_(date) {
+  const result = { ok: true, date: date, validDate: validDate_(date) };
+  try {
+    if (!result.validDate) return result;
+    const settings = getSettings_();
+    const weekday = weekday_(date);
+    const schedule = getDaySchedule_(date, settings);
+    const controls = controls_();
+    const sheet = responseSheet_();
+    const map = headerMap_(sheet, false);
+    const rows = sheet.getLastRow() > 1
+      ? sheet.getRange(2, 1, sheet.getLastRow() - 1, sheet.getLastColumn()).getValues()
+      : [];
+    let bookedCount = 0;
+    rows.forEach(row => {
+      if (cellDate_(row[map.AppointmentDate]) === date && cellTime_(row[map.AppointmentTime])) bookedCount++;
+    });
+    const generated = [];
+    if (!schedule.closed) {
+      for (let minute = schedule.openMinute; minute <= schedule.lastStartMinute; minute += CFG.interval) generated.push(formatTime_(minute));
+    }
+    const blockedSlotCount = controls.blockedSlots.filter(x => x.date === date).length;
+    const unblockedSlotCount = controls.availableSlots.filter(x => x.date === date).length;
+    const finalSlots = getAvailability_(date, true);
+    result.weekday = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][weekday];
+    result.schedule = { closed: !!schedule.closed, openMinute: schedule.openMinute, lastStartMinute: schedule.lastStartMinute };
+    result.dateBlocked = controls.blockedDates.has(date);
+    result.generatedWeeklySlots = generated.length;
+    result.bookedEntriesForDate = bookedCount;
+    result.blockedSlotsForDate = blockedSlotCount;
+    result.explicitlyUnblockedSlotsForDate = unblockedSlotCount;
+    result.finalAvailableSlots = finalSlots.length;
+  } catch (err) {
+    result.ok = false;
+    result.error = String(err && err.message || err);
+  }
+  return result;
 }
 
 function getAvailability_(date, forceFresh) {
