@@ -1,0 +1,25 @@
+/* Style-only proposal for apps-script/Appointment.html. */
+:root {
+  --lumi-holiday-green: #173C32;
+  --lumi-holiday-gold: #C5A15B;
+  --lumi-holiday-ivory: #F8F3EA;
+}
+.site-header { border-bottom: 1px solid rgba(197,161,91,.38); }
+.form-card {
+  border: 1px solid rgba(197,161,91,.30);
+  box-shadow: 0 14px 42px rgba(23,60,50,.08), 0 2px 8px rgba(197,161,91,.08);
+}
+h1, .success h2 { color: var(--lumi-holiday-green); }
+.submit-button {
+  background: var(--lumi-holiday-green);
+  box-shadow: 0 5px 16px rgba(23,60,50,.14);
+}
+.submit-button:hover { background: #102E26; }
+.slot:has(input:checked) { border-color: var(--lumi-holiday-gold); background: #fbf7ee; }
+input:focus, select:focus, textarea:focus {
+  outline-color: rgba(197,161,91,.25);
+  border-color: var(--lumi-holiday-gold);
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; }
+}
