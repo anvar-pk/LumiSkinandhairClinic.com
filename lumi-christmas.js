@@ -1,35 +1,19 @@
 /* LUMI Christmas 2026 — decorative-only progressive enhancement.
    No form listeners, network calls, storage, or booking logic. */
-(function () {
-  'use strict';
-  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  if (document.querySelector('.lumi-xmas-layer')) return;
-  var layer = document.createElement('div');
-  layer.className = 'lumi-xmas-layer';
-  layer.setAttribute('aria-hidden', 'true');
-  var flakes = ['✧', '❄', '✦'];
-  for (var i = 0; i < 13; i++) {
-    var flake = document.createElement('span');
-    flake.className = 'lumi-xmas-flake';
-    flake.textContent = flakes[i % flakes.length];
-    flake.style.setProperty('--x', ((i * 37) % 100) + '%');
-    flake.style.setProperty('--size', (8 + (i % 4) * 3) + 'px');
-    flake.style.setProperty('--duration', (13 + (i % 6) * 2) + 's');
-    flake.style.setProperty('--delay', (-1 * (i % 13)) + 's');
-    flake.style.setProperty('--drift', ((i % 2 ? 1 : -1) * (12 + i * 2)) + 'px');
-    flake.style.setProperty('--opacity', (0.28 + (i % 4) * 0.08).toFixed(2));
-    layer.appendChild(flake);
-  }
-  for (var j = 0; j < 7; j++) {
-    var glow = document.createElement('i');
-    glow.className = 'lumi-xmas-glow';
-    glow.style.setProperty('--x', ((j * 43 + 9) % 100) + '%');
-    glow.style.setProperty('--y', (12 + (j * 17) % 72) + '%');
-    glow.style.setProperty('--duration', (3.8 + (j % 3) * 1.1) + 's');
-    glow.style.setProperty('--delay', (-j * 0.7) + 's');
-    layer.appendChild(glow);
-  }
-  document.body.appendChild(layer);
-  document.querySelectorAll('.form-card, .service-card, .google-review-item')
-    .forEach(function (el) { el.classList.add('lumi-xmas-accent'); });
+(function(){
+ 'use strict';
+ if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ if(document.querySelector('.lumi-xmas-layer'))return;
+ var layer=document.createElement('div');layer.className='lumi-xmas-layer';layer.setAttribute('aria-hidden','true');
+ var flakes=['✧','❄','✦'];
+ for(var i=0;i<17;i++){var f=document.createElement('span');f.className='lumi-xmas-flake';f.textContent=flakes[i%flakes.length];f.style.setProperty('--x',((i*37)%100)+'%');f.style.setProperty('--size',(8+(i%4)*3)+'px');f.style.setProperty('--duration',(13+(i%6)*2)+'s');f.style.setProperty('--delay',(-1*(i%17))+'s');f.style.setProperty('--drift',((i%2?1:-1)*(12+i*2))+'px');f.style.setProperty('--opacity',(0.28+(i%4)*0.08).toFixed(2));layer.appendChild(f)}
+ for(var j=0;j<8;j++){var g=document.createElement('i');g.className='lumi-xmas-glow';g.style.setProperty('--x',((j*43+9)%100)+'%');g.style.setProperty('--y',(12+(j*17)%72)+'%');g.style.setProperty('--duration',(3.8+(j%3)*1.1)+'s');g.style.setProperty('--delay',(-j*.7)+'s');layer.appendChild(g)}
+ document.body.appendChild(layer);
+ var tree=document.createElement('div');tree.className='lumi-xmas-tree';tree.setAttribute('aria-hidden','true');
+ tree.innerHTML='<svg viewBox="0 0 220 300" xmlns="http://www.w3.org/2000/svg" role="presentation"><defs><linearGradient id="ltree" x2="1" y2="1"><stop stop-color="#2f7651"/><stop offset=".55" stop-color="#15543a"/><stop offset="1" stop-color="#0b3528"/></linearGradient><linearGradient id="lgift" x2="1" y2="1"><stop stop-color="#c94138"/><stop offset="1" stop-color="#7f1f27"/></linearGradient><filter id="lglow"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><ellipse cx="111" cy="286" rx="100" ry="9" fill="#fff" opacity=".8"/><path d="M110 12l10 20 22 3-16 15 4 22-20-11-20 11 4-22-16-15 22-3z" fill="#e8c56e" stroke="#fff1bd" stroke-width="2" filter="url(#lglow)"/><path d="M110 43L57 116h28L42 174h39l-54 69h166l-54-69h39l-43-58h28z" fill="url(#ltree)" stroke="#0e402e" stroke-width="3" stroke-linejoin="round"/><path d="M110 76l-34 49h20l-39 52h29l-43 54h134l-43-54h29l-39-52h20z" fill="#27724c" opacity=".55"/><path d="M110 245v35h-19v-35" fill="#79502e"/><path d="M64 126q46 30 91 0M49 181q61 38 123 0M34 225q76 38 151 0" fill="none" stroke="#e7c66c" stroke-width="3" stroke-linecap="round"/><g stroke="#f8e7bc" stroke-width="1"><circle cx="83" cy="111" r="6" fill="#d84d42"/><circle cx="132" cy="106" r="6" fill="#e9c56c"/><circle cx="105" cy="148" r="7" fill="#d84d42"/><circle cx="68" cy="171" r="6" fill="#e9c56c"/><circle cx="151" cy="176" r="7" fill="#d84d42"/><circle cx="92" cy="204" r="6" fill="#e9c56c"/><circle cx="132" cy="218" r="6" fill="#d84d42"/></g><g filter="url(#lglow)"><circle cx="110" cy="91" r="3" fill="#ffe9a1"/><circle cx="72" cy="143" r="3" fill="#ffe9a1"/><circle cx="148" cy="145" r="3" fill="#ffe9a1"/><circle cx="112" cy="187" r="3" fill="#ffe9a1"/><circle cx="58" cy="212" r="3" fill="#ffe9a1"/><circle cx="165" cy="211" r="3" fill="#ffe9a1"/></g><g><rect x="20" y="250" width="54" height="34" rx="3" fill="url(#lgift)"/><path d="M45 250v34M20 261h54" stroke="#f4d77c" stroke-width="5"/><path d="M46 250c-21-2-16-22-3-13 6 4 3 10 3 13zm0 0c20-2 15-22 3-13-6 4-3 10-3 13" fill="none" stroke="#f4d77c" stroke-width="4"/><rect x="144" y="244" width="57" height="40" rx="3" fill="#d7a84f"/><path d="M171 244v40m-27-26h57" stroke="#fff0c1" stroke-width="5"/><path d="M171 244c-21-2-16-22-3-13 6 4 3 10 3 13zm0 0c20-2 15-22 3-13-6 4-3 10-3 13" fill="none" stroke="#fff0c1" stroke-width="4"/><rect x="82" y="264" width="54" height="25" rx="3" fill="#315f83"/><path d="M108 264v25m-26-16h54" stroke="#fff" stroke-width="4"/></g></svg>';
+ document.body.appendChild(tree);
+ var sleigh=document.createElement('div');sleigh.className='lumi-xmas-sleigh';sleigh.setAttribute('aria-hidden','true');
+ sleigh.innerHTML='<svg viewBox="0 0 520 190" xmlns="http://www.w3.org/2000/svg" role="presentation"><defs><linearGradient id="sleighred" x2="0" y2="1"><stop stop-color="#e85b4b"/><stop offset="1" stop-color="#8c1e26"/></linearGradient><linearGradient id="fur" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#d9e5e7"/></linearGradient></defs><g fill="none" stroke="#b77d35" stroke-width="4" stroke-linecap="round"><path d="M70 96q-26-24-37-8m38 8q-18 5-29 20m67-22q-24-24-35-8m36 8q-18 5-29 20"/><path d="M47 75q-18-23-9-38m9 38q12-24 28-30m-28 30q-4-26-22-34m89 34q-18-23-9-38m9 38q12-24 28-30m-28 30q-4-26-22-34"/></g><g fill="#a96f3a" stroke="#75451f" stroke-width="2"><ellipse cx="66" cy="92" rx="28" ry="17"/><ellipse cx="145" cy="92" rx="28" ry="17"/><path d="M44 83l-7-20 19 13m75 7-7-20 19 13" fill="#a96f3a"/></g><g fill="#fff4dc"><circle cx="76" cy="88" r="3"/><circle cx="155" cy="88" r="3"/></g><g fill="#c83c35"><circle cx="46" cy="96" r="5"/><circle cx="125" cy="96" r="5"/></g><path d="M172 98q30-22 55-9l-8 12q-22-4-39 10z" fill="#c99a55" stroke="#75451f" stroke-width="3"/><path d="M235 99q-10-48 26-58 28-8 43 18l-5 38z" fill="#b52f30" stroke="#7b1d25" stroke-width="3"/><circle cx="280" cy="52" r="20" fill="#f2c6a0"/><path d="M258 48q4-34 34-28 21 4 18 25l-52 3" fill="#c72f32"/><path d="M257 47h55" stroke="#fff" stroke-width="8" stroke-linecap="round"/><path d="M267 65q12 19 29 0" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"/><path d="M271 54h3m14 0h3" stroke="#49352b" stroke-width="3" stroke-linecap="round"/><path d="M266 69q13 12 26 0" fill="none" stroke="#9d4037" stroke-width="2"/><path d="M226 95q-6-30 23-34l45 4q26 2 35 30l-8 23H239z" fill="url(#sleighred)" stroke="#74232a" stroke-width="4"/><path d="M237 94q45 13 84 0" fill="none" stroke="#f4d27c" stroke-width="5"/><path d="M245 120q48 18 91-2l25 20q-51 29-115 4z" fill="#9b222b" stroke="#f1cf78" stroke-width="4"/><path d="M238 143q57 28 125-2" fill="none" stroke="#d9b05c" stroke-width="5" stroke-linecap="round"/><g fill="#fff" opacity=".9"><circle cx="230" cy="83" r="5"/><circle cx="316" cy="88" r="5"/><circle cx="274" cy="29" r="4"/></g><path d="M354 115q40-30 78-10t64-4" fill="none" stroke="#d6b46b" stroke-width="3" stroke-dasharray="5 7"/><g fill="#fff" opacity=".9"><circle cx="383" cy="65" r="3"/><circle cx="420" cy="45" r="4"/><circle cx="465" cy="76" r="3"/></g></svg>';
+ document.body.appendChild(sleigh);
+ document.querySelectorAll('.form-card,.service-card,.google-review-item').forEach(function(el){el.classList.add('lumi-xmas-accent')});
 })();
