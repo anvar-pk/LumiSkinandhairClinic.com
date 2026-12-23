@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lumi availability connection test</title>
+<style>
+body{font:16px Arial,sans-serif;line-height:1.5;margin:24px;color:#3d2914;background:#f5ede3}
+main{max-width:680px;margin:auto;background:#fff;padding:24px;border-radius:16px}
+button,input{font:inherit;padding:12px;border:1px solid #cbb8a6;border-radius:8px}
+button{background:#8b4513;color:white}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f7f4f0;padding:14px;border-radius:8px}
+</style>
+</head>
+<body><main>
+<h2>Lumi availability connection test</h2>
+<p>This page tests the same JSONP script transport used by the appointment form. It does not create or change bookings.</p>
+<label>Date <input id="date" type="date" value="2026-12-26"></label>
+<button id="test">Test availability</button>
+<p id="status">Ready.</p><pre id="result">No test run yet.</pre>
+</main>
+<script>
+(function(){
+ const endpoint='https://script.google.com/macros/s/AKfycbz9YjE1w-X9EajD-1HM2bKneqhgNq4NGQbrL_UuS7L7j5-SxQ0iARC41tOgj6AVSOdc/exec';
+ const status=document.getElementById('status'), result=document.getElementById('result');
+ document.getElementById('test').addEventListener('click',function(){
+  const date=document.getElementById('date').value;
+  if(!date){status.textContent='Choose a date first.';return;}
+  const cb='lumiDiag_'+Date.now();
+  const script=document.createElement('script');
+  let finished=false;
+  const cleanup=()=>{delete window[cb];script.remove();};
+  const timer=setTimeout(()=>{if(finished)return;finished=true;cleanup();status.textContent='TIMEOUT: Script did not return a callback within 20 seconds.';},20000);
+  window[cb]=data=>{
+   if(finished)return;finished=true;clearTimeout(timer);cleanup();
+   status.textContent='SUCCESS: JSONP callback executed.';
+   result.textContent=JSON.stringify(data,null,2);
+  };
+  script.onerror=()=>{
+   if(finished)return;finished=true;clearTimeout(timer);cleanup();
+   status.textContent='SCRIPT ERROR: Browser failed to load or execute the Apps Script response.';
+   result.textContent='The direct endpoint may work, but this website-origin script request failed.';
+  };
+  script.onload=()=>{
+   if(!finished)status.textContent='Script loaded; waiting for callback…';
+  };
+  script.src=endpoint+'?action=availability&date='+encodeURIComponent(date)+'&callback='+cb+'&_='+Date.now();
+  status.textContent='Requesting availability…';
+  document.head.appendChild(script);
+ });
+})();
+</script></body></html>
