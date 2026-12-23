@@ -41,6 +41,8 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f7f4f0;padding:14px;
    result.textContent=JSON.stringify(data,null,2);
   }
   window.addEventListener('message',onMessage);
+  frame.onload=()=>{if(!finished)status.textContent='IFRAME LOADED: Google returned a frame, but no availability message has arrived yet.';};
+  frame.onerror=()=>{if(finished)return;finished=true;clearTimeout(timer);cleanup();status.textContent='IFRAME ERROR: Browser could not load the Apps Script frame.';result.textContent='The frame navigation failed before a message could be received.';};
   frame.src=endpoint+'?action=availability&transport=iframe&date='+encodeURIComponent(date)+'&_='+Date.now();
   document.body.appendChild(frame);
  });
