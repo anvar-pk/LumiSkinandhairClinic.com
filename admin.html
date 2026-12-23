@@ -108,15 +108,23 @@ window.addEventListener('message',event=>{
 });
 function rpc(action,args={}){return adminPost({operation:'admin',token,action,args});}
 
-async function signIn(){
-  const button=document.getElementById('googleSignIn'); button.disabled=true;
-  try{
-    const x=await adminPost({operation:'login'}); token=x.token;
-    document.getElementById('login').hidden=true; document.getElementById('app').style.display='block';
-    document.getElementById('identity').textContent=x.username+' · '+x.role;
-     startIdle(); load();
-  }catch(e){showStatus('loginStatus',e.message||'Google authorization failed.','error');}
-  finally{button.disabled=false;}
+function signIn(){
+  const button=document.getElementById('googleSignIn');
+  const status=document.getElementById('loginStatus');
+  button.disabled=true;
+  showStatus('loginStatus','Opening Google-secured Lumi admin sign-in…','info');
+  // Apps Script must handle Google authentication in a top-level browsing
+  // context. A hidden cross-origin iframe cannot reliably display Google's
+  // account chooser or consent screen.
+  const authUrl=APPS_SCRIPT_ENDPOINT+'?action=admin';
+  const authWindow=window.open(authUrl,'_blank');
+  if(!authWindow){
+    // If Chrome blocks the new tab, navigate the current tab instead.
+    window.location.assign(authUrl);
+    return;
+  }
+  button.disabled=false;
+  showStatus('loginStatus','Google sign-in opened in a new tab. Complete sign-in there using lumiskinandhairclinic@gmail.com.','success');
 }
 function signOut(message='Signed out.'){
   const old=token; token=''; clearTimeout(idleTimer);
