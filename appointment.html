@@ -107,18 +107,18 @@ footer{text-align:center;color:var(--muted);padding:20px;border-top:1px solid rg
     const currentRequest=availabilityRequestId;
     const callbackName='lumiAvailabilityCallback_'+Date.now()+'_'+currentRequest;
     const script=document.createElement('script');
-    let fallbackFrame=null, settled=false, timer=null;
+    let finished=false, fallbackStarted=false, fallbackFrame=null, fallbackTimer=null, totalTimer=null;
+    const removeCallback=()=>{try{delete window[callbackName];}catch(e){window[callbackName]=undefined;}};
     const cleanup=()=>{
-      if(settled)return;
-      settled=true;
-      clearTimeout(timer);
+      if(finished)return;
+      finished=true;
+      clearTimeout(fallbackTimer);clearTimeout(totalTimer);
       window.removeEventListener('message',onFrameMessage);
-      try{delete window[callbackName];}catch(e){window[callbackName]=undefined;}
-      script.onerror=null;
-      script.remove();
+      removeCallback();script.onerror=null;script.remove();
       if(fallbackFrame)fallbackFrame.remove();
     };
-    const showResult=result=>{
+    const finish=result=>{
+      if(finished)return;
       cleanup();
       if(currentRequest!==availabilityRequestId)return;
       if(!result||result.ok!==true||!Array.isArray(result.slots)){
@@ -129,12 +129,13 @@ footer{text-align:center;color:var(--muted);padding:20px;border-top:1px solid rg
     };
     const onFrameMessage=event=>{
       const data=event.data;
-      if(data&&data.lumiAvailability)showResult(data.lumiAvailability);
+      if(data&&data.lumiAvailability)finish(data.lumiAvailability);
     };
     const startIframeFallback=()=>{
-      if(settled||currentRequest!==availabilityRequestId)return;
-      script.onerror=null;
-      script.remove();
+      if(finished||fallbackStarted||currentRequest!==availabilityRequestId)return;
+      fallbackStarted=true;
+      clearTimeout(fallbackTimer);
+      removeCallback();script.onerror=null;script.remove();
       fallbackFrame=document.createElement('iframe');
       fallbackFrame.title='Availability response';
       fallbackFrame.setAttribute('aria-hidden','true');
@@ -142,15 +143,19 @@ footer{text-align:center;color:var(--muted);padding:20px;border-top:1px solid rg
       window.addEventListener('message',onFrameMessage);
       fallbackFrame.src=endpoint+'?action=availability&transport=iframe&date='+encodeURIComponent(date.value)+'&_='+Date.now();
       document.body.appendChild(fallbackFrame);
+      totalTimer=setTimeout(()=>{
+        if(finished)return;
+        cleanup();
+        if(currentRequest===availabilityRequestId)slotGrid.innerHTML='<p class="hint" role="status">Clinic availability service is not responding. Please call 9606694478.</p>';
+      },18000);
     };
-    window[callbackName]=showResult;
+    window[callbackName]=finish;
     script.async=true;
     script.onerror=startIframeFallback;
     script.src=endpoint+'?action=availability&date='+encodeURIComponent(date.value)+'&callback='+encodeURIComponent(callbackName)+'&_='+Date.now();
-    timer=setTimeout(()=>{
-      cleanup();
-      if(currentRequest===availabilityRequestId)slotGrid.innerHTML='<p class="hint" role="status">Availability check timed out. Please call 9606694478.</p>';
-    },25000);
+    // Some mobile browsers leave cross-site script requests pending without firing onerror.
+    // Switch to the iframe transport after a short wait instead of waiting indefinitely.
+    fallbackTimer=setTimeout(startIframeFallback,5000);
     document.head.appendChild(script);
   }
   setInterval(()=>{if(date.value&&date.value===localDateString(new Date())){const buttons=Array.from(slotGrid.querySelectorAll('.slot-button'));if(buttons.length){const remaining=remainingSlots(buttons.map(b=>b.textContent));if(remaining.length!==buttons.length){const selected=time.value;if(selected&&!remaining.includes(selected))time.value='';renderSlots(remaining);}}}},30000);
