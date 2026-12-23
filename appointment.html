@@ -103,37 +103,38 @@ footer{text-align:center;color:var(--muted);padding:20px;border-top:1px solid rg
     time.value='';
     slotGrid.innerHTML='<p class="hint">Loading available times…</p>';
     if(!date.value){slotGrid.innerHTML='<p class="hint">Select a date first to view available times.</p>';return;}
-    const requestId=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
     availabilityRequestId++;
     const currentRequest=availabilityRequestId;
-    const frameName='lumiAvailabilityFrame_'+requestId;
-    const frame=document.createElement('iframe');
-    frame.name=frameName;
-    frame.title='Availability response';
-    frame.style.cssText='position:absolute;width:1px;height:1px;left:-9999px;border:0';
-    const request=document.createElement('form');
-    request.method='POST';
-    request.action=endpoint;
-    request.target=frameName;
-    request.style.display='none';
-    const add=(name,value)=>{const field=document.createElement('input');field.type='hidden';field.name=name;field.value=value;request.appendChild(field);};
-    add('action','availability');add('date',date.value);add('requestId',requestId);
+    const callbackName='lumiAvailabilityCallback_'+Date.now()+'_'+currentRequest;
+    const script=document.createElement('script');
     let settled=false;
-    const cleanup=()=>{if(settled)return;settled=true;clearTimeout(timer);window.removeEventListener('message',onMessage);request.remove();frame.remove();};
-    const fail=message=>{cleanup();if(currentRequest!==availabilityRequestId)return;slotGrid.innerHTML='<p class="hint" role="status">'+message+'</p>';};
-    const onMessage=event=>{
-      const data=event.data;
-      if(!data||!data.lumiAvailability||data.lumiAvailability.requestId!==requestId)return;
+    const cleanup=()=>{
+      if(settled)return;
+      settled=true;
+      clearTimeout(timer);
+      try{delete window[callbackName];}catch(e){window[callbackName]=undefined;}
+      script.onerror=null;
+      script.remove();
+    };
+    const fail=message=>{
       cleanup();
       if(currentRequest!==availabilityRequestId)return;
-      const result=data.lumiAvailability;
-      if(result.ok!==true||!Array.isArray(result.slots)){slotGrid.innerHTML='<p class="hint" role="status">Availability service error. Please call 9606694478.</p>';return;}
+      slotGrid.innerHTML='<p class="hint" role="status">'+message+'</p>';
+    };
+    window[callbackName]=result=>{
+      cleanup();
+      if(currentRequest!==availabilityRequestId)return;
+      if(!result||result.ok!==true||!Array.isArray(result.slots)){
+        slotGrid.innerHTML='<p class="hint" role="status">Availability service error. Please call 9606694478.</p>';
+        return;
+      }
       renderSlots(remainingSlots(result.slots));
     };
-    window.addEventListener('message',onMessage);
-    document.body.appendChild(frame);document.body.appendChild(request);
+    script.async=true;
+    script.onerror=()=>fail('Could not connect to the availability service. Please check your connection or call 9606694478.');
+    script.src=endpoint+'?action=availability&date='+encodeURIComponent(date.value)+'&callback='+encodeURIComponent(callbackName)+'&_='+Date.now();
     const timer=setTimeout(()=>fail('Availability check timed out. Please try again or call 9606694478.'),20000);
-    try{request.submit();}catch(err){fail('Could not connect to the availability service. Please call 9606694478.');}
+    document.head.appendChild(script);
   }
   setInterval(()=>{if(date.value&&date.value===localDateString(new Date())){const buttons=Array.from(slotGrid.querySelectorAll('.slot-button'));if(buttons.length){const remaining=remainingSlots(buttons.map(b=>b.textContent));if(remaining.length!==buttons.length){const selected=time.value;if(selected&&!remaining.includes(selected))time.value='';renderSlots(remaining);}}}},30000);
   date.addEventListener('change',loadSlots);
