@@ -28,7 +28,7 @@ h1{font:600 clamp(2rem,5vw,2.65rem)/1.2 'Playfair Display',serif;color:var(--pri
 label{display:block;font-size:14px;font-weight:600;margin-bottom:7px}.required{color:#a13b2b}.optional{font-size:12px;color:var(--muted);font-weight:400}
 input,select,textarea{appearance:none;width:100%;min-height:49px;border:1px solid var(--line);border-radius:10px;padding:12px 14px;font:400 15px Inter,sans-serif;color:var(--text);background:#fff}
 textarea{min-height:110px;resize:vertical}input:focus,select:focus,textarea:focus{outline:3px solid rgba(193,127,89,.2);border-color:var(--accent)}input::placeholder,textarea::placeholder{color:#a18d7c}
-.patient-name{text-transform:uppercase}\n.slot-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:9px;margin-top:8px}.slot-button{min-height:44px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--text);font:500 14px Inter,sans-serif;padding:10px 8px;cursor:pointer}.slot-button:hover:not(:disabled){border-color:var(--accent);background:#fbf3ed}.slot-button[aria-pressed="true"]{background:var(--primary);border-color:var(--primary);color:#fff}.slot-button:disabled{background:#f1ece7;color:#aa9a8b;border-style:dashed;cursor:not-allowed}.slot-grid .hint{grid-column:1/-1}
+.patient-name{text-transform:uppercase}
 .hint{font-size:12px;color:var(--muted);margin:6px 0 0}
 .confirm-note{font-size:13px;color:var(--muted);line-height:1.6;margin:4px 0 18px}.confirm-note a{color:var(--primary);font-weight:700;text-decoration:none}
 .submit-button{width:100%;border:0;border-radius:999px;background:var(--accent);color:#fff;padding:15px 20px;font:600 16px Inter,sans-serif;cursor:pointer;margin-top:4px}.submit-button:hover{background:#874535}.submit-button:disabled{opacity:.65;cursor:wait}
@@ -53,7 +53,7 @@ footer{text-align:center;color:var(--muted);padding:20px;border-top:1px solid rg
         <div class="field"><label for="sex">Sex <span class="required">*</span></label><select id="sex" name="entry.1454821508" required><option value="" selected>Select an option</option><option value="Male">Male</option><option value="Female">Female</option><option value="__other_option__">Other</option></select><input type="hidden" id="sexOtherResponse" name="entry.1454821508.other_option_response" value="Other" disabled></div>
         <div class="field"><label for="treatment">Treatment <span class="optional">(optional)</span></label><select id="treatment" name="entry.668288312"><option value="" selected>Select treatment</option><option value="Clinical Dermatology">Clinical Dermatology</option><option value="Cosmetic Dermatology">Cosmetic Dermatology</option></select></div>
         <div class="field"><label for="appointmentDate">Appointment Date <span class="required">*</span></label><input id="appointmentDate" name="entry.1332023049" type="date" required></div>
-        <div class="field field-wide"><label>Appointment Time <span class="required">*</span></label><input type="hidden" id="appointmentTime" name="entry.212383050" value=""><div id="slotGrid" class="slot-grid" role="group" aria-label="Available appointment times"><p class="hint">Select a date first to view available times.</p></div><p class="hint" id="slotHint">Choose one available time slot.</p></div>
+        <div class="field"><label for="appointmentTime">Appointment Time <span class="required">*</span></label><select id="appointmentTime" name="entry.212383050" required><option value="" selected>Select a date first</option></select></div>
         <div class="field field-wide"><label for="message">Message <span class="optional">(optional)</span></label><textarea id="message" name="entry.1400222131" rows="4" placeholder="Anything you'd like us to know?"></textarea></div>
       </div>
       <p class="confirm-note">You will get a confirmation call for the appointment date and time else Please contact: <a href="tel:9606694478">9606694478</a> to confirm</p>
@@ -75,96 +75,14 @@ footer{text-align:center;color:var(--muted);padding:20px;border-top:1px solid rg
 <script>
 (function(){
   const form=document.getElementById('appointmentForm'), frame=document.getElementById('googleAppointmentResponse'), button=document.getElementById('submitButton'), error=document.getElementById('errorMessage'), success=document.getElementById('successScreen'), date=document.getElementById('appointmentDate'), sex=document.getElementById('sex'), sexOther=document.getElementById('sexOtherResponse');
-  const endpoint=form.action, time=document.getElementById('appointmentTime'), slotGrid=document.getElementById('slotGrid');
-  let availabilityRequestId=0;
+  const endpoint=form.action, time=document.getElementById('appointmentTime');
   const now=new Date(); date.min=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
   const syncSexOther=()=>{sexOther.disabled=sex.value!=='__other_option__';}; sex.addEventListener('change',syncSexOther); syncSexOther();
-  function localDateString(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');}
-  function slotMinutes(value){
-    const match=String(value).trim().match(/^(\\d{1,2}):(\\d{2})\\s*(AM|PM)?$/i);
-    if(!match)return null;
-    let hour=Number(match[1]),minute=Number(match[2]);
-    if(minute>59||hour>23)return null;
-    const meridiem=(match[3]||'').toUpperCase();
-    if(meridiem){if(hour<1||hour>12)return null;hour=hour%12+(meridiem==='PM'?12:0);}
-    return hour*60+minute;
-  }
-  function remainingSlots(slots){
-    if(date.value!==localDateString(new Date()))return slots;
-    const now=new Date(),currentMinute=now.getHours()*60+now.getMinutes();
-    return slots.filter(v=>{const minutes=slotMinutes(v);return minutes===null||minutes>currentMinute;});
-  }
-  function renderSlots(slots){
-    time.value='';slotGrid.innerHTML='';
-    if(!slots.length){slotGrid.innerHTML='<p class="hint" style="font-weight:700;font-size:15px;color:#8c2f1c">Sorry, selected date slots are not available. Please contact Clinic <a href="tel:9606694478" style="font-weight:700;color:#8c2f1c">9606694478</a>.</p>';return;}
-    slots.forEach(v=>{const b=document.createElement('button');b.type='button';b.className='slot-button';b.textContent=v;b.setAttribute('aria-pressed','false');b.addEventListener('click',()=>{slotGrid.querySelectorAll('.slot-button').forEach(x=>{x.setAttribute('aria-pressed','false');});b.setAttribute('aria-pressed','true');time.value=v;});slotGrid.appendChild(b);});
-  }
-  function loadSlots(){
-    time.value='';
-    slotGrid.innerHTML='<p class="hint">Loading available times…</p>';
-    if(!date.value){slotGrid.innerHTML='<p class="hint">Select a date first to view available times.</p>';return;}
-    availabilityRequestId++;
-    const currentRequest=availabilityRequestId;
-    const requestId=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
-    const frameName='lumiAvailabilityFrame_'+Date.now()+'_'+currentRequest;
-    const requestFrame=document.createElement('iframe');
-    requestFrame.name=frameName;
-    requestFrame.title='Availability response';
-    requestFrame.setAttribute('aria-hidden','true');
-    requestFrame.style.cssText='position:absolute;width:1px;height:1px;left:-9999px;border:0';
-    const requestForm=document.createElement('form');
-    requestForm.method='POST';
-    requestForm.action=endpoint;
-    requestForm.target=frameName;
-    requestForm.style.display='none';
-    const fields={action:'availability',date:date.value,requestId:requestId};
-    Object.keys(fields).forEach(key=>{
-      const input=document.createElement('input');
-      input.type='hidden';input.name=key;input.value=fields[key];
-      requestForm.appendChild(input);
-    });
-    let finished=false,totalTimer;
-    const cleanup=()=>{
-      if(finished)return;
-      finished=true;
-      clearTimeout(totalTimer);
-      window.removeEventListener('message',onFrameMessage);
-      requestForm.remove();
-      requestFrame.remove();
-    };
-    const finish=result=>{
-      if(finished)return;
-      cleanup();
-      if(currentRequest!==availabilityRequestId)return;
-      if(!result||result.ok!==true||!Array.isArray(result.slots)){
-        slotGrid.innerHTML='<p class="hint" role="status">Availability service error. Please call 9606694478.</p>';
-        return;
-      }
-      renderSlots(remainingSlots(result.slots));
-    };
-    const onFrameMessage=event=>{
-      const data=event.data;
-      if(data&&data.lumiAvailability&&data.lumiAvailability.requestId===requestId){
-        finish(data.lumiAvailability);
-      }
-    };
-    window.addEventListener('message',onFrameMessage);
-    document.body.appendChild(requestFrame);
-    document.body.appendChild(requestForm);
-    requestForm.submit();
-    totalTimer=setTimeout(()=>{
-      if(finished)return;
-      cleanup();
-      if(currentRequest===availabilityRequestId)slotGrid.innerHTML='<p class="hint" role="status">Clinic availability service is not responding. Please call 9606694478.</p>';
-    },20000);
-  }
-  setInterval(()=>{if(date.value&&date.value===localDateString(new Date())){const buttons=Array.from(slotGrid.querySelectorAll('.slot-button'));if(buttons.length){const remaining=remainingSlots(buttons.map(b=>b.textContent));if(remaining.length!==buttons.length){const selected=time.value;if(selected&&!remaining.includes(selected))time.value='';renderSlots(remaining);}}}},30000);
+  function loadSlots(){time.innerHTML='<option value="">Loading times…</option>';if(!date.value){time.innerHTML='<option value="">Select a date first</option>';return;}const cb='lumiSlots_'+Date.now();window[cb]=data=>{delete window[cb];script.remove();time.innerHTML='<option value="">Select a time</option>';(data.slots||[]).forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;time.appendChild(o);});if(!data.slots||!data.slots.length)time.innerHTML='<option value="">No times available</option>';};const script=document.createElement('script');script.src=endpoint+'?action=availability&date='+encodeURIComponent(date.value)+'&callback='+cb;script.onerror=()=>{delete window[cb];time.innerHTML='<option value="">Availability unavailable — call the clinic</option>';};document.head.appendChild(script);}
   date.addEventListener('change',loadSlots);
-  date.value=localDateString(new Date());
-  loadSlots();
   let pending=false,timeoutId,activeRequestId='';
-  window.addEventListener('message',function(e){if(!e.data||!e.data.lumiBooking||!pending||!activeRequestId||e.data.lumiBooking.requestId!==activeRequestId)return;clearTimeout(timeoutId);pending=false;activeRequestId='';if(e.data.lumiBooking.ok){form.style.display='none';success.style.display='block';document.querySelector('.form-logo').style.display='none';document.querySelector('.intro').scrollIntoView({behavior:'smooth',block:'start'});}else{button.disabled=false;button.textContent='Request Appointment';error.innerHTML='<strong>Sorry, selected date slots are not available. Please contact Clinic <a href="tel:9606694478">9606694478</a>.</strong>';error.style.display='block';loadSlots();}});
-  form.addEventListener('submit',function(e){e.preventDefault();if(!time.value){error.textContent='Please select an available appointment time.';error.style.display='block';slotGrid.scrollIntoView({behavior:'smooth',block:'center'});return;}document.getElementById('fullName').value=document.getElementById('fullName').value.toUpperCase();error.style.display='none';button.disabled=true;button.textContent='Submitting…';pending=true;activeRequestId=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');const p={requestId:activeRequestId,action:'book',fullName:document.getElementById('fullName').value,mobile:document.getElementById('mobile').value,age:document.getElementById('age').value,email:document.getElementById('email').value,sex:sex.value==='__other_option__'?'Other':sex.value,treatment:document.getElementById('treatment').value,appointmentDate:date.value,appointmentTime:time.value,message:document.getElementById('message').value};const hidden=[];Object.keys(p).forEach(k=>{const i=document.createElement('input');i.type='hidden';i.name=k;i.value=p[k];form.appendChild(i);hidden.push(i);});form.submit();hidden.forEach(i=>i.remove());timeoutId=setTimeout(()=>{if(pending){pending=false;activeRequestId='';button.disabled=false;button.textContent='Try Again';error.textContent='We could not confirm the booking. Please try again or call the clinic.';error.style.display='block';}},90000);});
+  window.addEventListener('message',function(e){if(!e.data||!e.data.lumiBooking||!pending||!activeRequestId||e.data.lumiBooking.requestId!==activeRequestId)return;clearTimeout(timeoutId);pending=false;activeRequestId='';if(e.data.lumiBooking.ok){form.style.display='none';success.style.display='block';document.querySelector('.form-logo').style.display='none';document.querySelector('.intro').scrollIntoView({behavior:'smooth',block:'start'});}else{button.disabled=false;button.textContent='Request Appointment';error.textContent=e.data.lumiBooking.error||'That time is no longer available. Please select another.';error.style.display='block';loadSlots();}});
+  form.addEventListener('submit',function(e){e.preventDefault();document.getElementById('fullName').value=document.getElementById('fullName').value.toUpperCase();error.style.display='none';button.disabled=true;button.textContent='Submitting…';pending=true;activeRequestId=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');const p={requestId:activeRequestId,action:'book',fullName:document.getElementById('fullName').value,mobile:document.getElementById('mobile').value,age:document.getElementById('age').value,email:document.getElementById('email').value,sex:sex.value==='__other_option__'?'Other':sex.value,treatment:document.getElementById('treatment').value,appointmentDate:date.value,appointmentTime:time.value,message:document.getElementById('message').value};const hidden=[];Object.keys(p).forEach(k=>{const i=document.createElement('input');i.type='hidden';i.name=k;i.value=p[k];form.appendChild(i);hidden.push(i);});form.submit();hidden.forEach(i=>i.remove());timeoutId=setTimeout(()=>{if(pending){pending=false;activeRequestId='';button.disabled=false;button.textContent='Try Again';error.textContent='We could not confirm the booking. Please try again or call the clinic.';error.style.display='block';}},90000);});
 })();
 </script>
 </body>
