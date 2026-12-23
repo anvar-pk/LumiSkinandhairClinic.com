@@ -46,6 +46,11 @@ function doGet(e) {
     payload = { ok: false, error: 'Availability service is temporarily unavailable. Please call 9606694478.' };
   }
   const json = JSON.stringify(payload);
+  if (String((e && e.parameter && e.parameter.transport) || '') === 'iframe') {
+    const message = JSON.stringify({ lumiAvailability: payload }).replace(/</g, '\\u003c');
+    return HtmlService.createHtmlOutput('<!doctype html><meta charset="utf-8"><script>window.top.postMessage(' + message + ', "*");</script>')
+      .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+  }
   if (callback && /^[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*$/.test(callback)) {
     return ContentService.createTextOutput(callback + '(' + json + ');').setMimeType(ContentService.MimeType.JAVASCRIPT);
   }
