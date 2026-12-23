@@ -1216,54 +1216,38 @@
 
 /* LUMI winter homepage hero — preview branch only */
 .hero.lumi-hero {
-  width:100%; max-width:none; min-height:690px; margin:70px 0 0;
-  padding:clamp(3.25rem,6vw,5.4rem) clamp(1.5rem,4.6vw,4.8rem) 8.5rem;
-  display:grid; grid-template-columns:minmax(330px,.88fr) minmax(0,1.12fr);
-  align-items:center; gap:clamp(1.5rem,3.2vw,3.5rem);
-  text-align:left; position:relative; isolation:isolate; overflow:hidden;
-  background:linear-gradient(115deg,#fff8f2 0%,#fff4eb 47%,#f8e8dc 100%);
+  width:100%; max-width:none; height:51.82vw; max-height:800px; min-height:0;
+  margin:70px 0 0; padding:0; display:block; position:relative;
+  overflow:hidden; isolation:isolate; text-align:left;
+  background-image:url("preview-assets/47CFE67E-5E5E-4E13-9677-2137B0A67C36.png");
+  background-repeat:no-repeat; background-size:100% auto; background-position:center bottom;
 }
 .hero.lumi-hero::after { display:none; }
-.lumi-hero__content { position:relative; z-index:3; max-width:590px; }
-.lumi-hero__eyebrow { display:block; color:#713024; font-size:.78rem; font-weight:800; letter-spacing:.19em; margin:0 0 1rem; }
-.lumi-hero__content h1 { color:#762b22; font-size:clamp(2.45rem,4.3vw,4.35rem); line-height:1.04; letter-spacing:-.035em; margin:0 0 1rem; }
-.lumi-hero__content h1 span { color:#8b2d22; }
-.lumi-hero__content p { max-width:490px; margin:0 0 1.65rem; color:#332a27; font-size:clamp(.98rem,1.15vw,1.12rem); line-height:1.55; }
-.lumi-hero__actions { display:flex; flex-wrap:wrap; gap:.8rem; align-items:center; }
-.lumi-hero__actions .btn { margin:0; padding:.86rem 1.5rem; background:#c52c0a; border-color:#c52c0a; box-shadow:0 8px 22px rgba(151,49,22,.16); }
-.lumi-hero__actions .btn-outline { background:rgba(255,250,246,.82); color:#a52b1d; border-color:#b53b2a; }
-.lumi-hero__actions .btn-outline:hover { background:#b53b2a; color:#fff; }
-.lumi-hero__visual { position:relative; z-index:1; height:clamp(390px,43vw,590px); min-width:0; border-radius:30px 8px 30px 8px; overflow:hidden; box-shadow:0 24px 60px rgba(88,46,27,.17); background:#f1d8c7; }
-.lumi-hero-photo { position:absolute; inset:0; overflow:hidden; }
-.lumi-hero-photo img { width:100%; height:100%; display:block; object-fit:cover; object-position:82% center; }
-.lumi-hero__visual::after { content:""; position:absolute; inset:0; pointer-events:none; background:linear-gradient(90deg,rgba(255,247,240,.08),transparent 32%),linear-gradient(0deg,rgba(77,42,24,.08),transparent 35%); }
-.lumi-hero__features { position:absolute; z-index:4; left:50%; bottom:1.55rem; transform:translateX(-50%); width:min(930px,calc(100% - 3rem)); display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); align-items:center; padding:1rem 1.15rem; border:1px solid rgba(167,91,59,.16); border-radius:24px; background:rgba(255,248,242,.96); box-shadow:0 14px 34px rgba(62,38,27,.13); }
-.lumi-hero__features > div { min-height:70px; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:.2rem; text-align:center; padding:.15rem .65rem; }
-.lumi-hero__features > div + div { border-left:1px solid rgba(119,76,56,.45); }
-.lumi-feature-icon { color:#b62d1d; font-size:1.9rem; line-height:1.1; }
-.lumi-hero__features strong { color:#251f1d; font-size:.87rem; line-height:1.2; font-weight:700; }
-@media (max-width:900px) {
-  .hero.lumi-hero { grid-template-columns:minmax(280px,.9fr) minmax(0,1fr); gap:1.25rem; padding-left:1.5rem; padding-right:1.5rem; }
-  .lumi-hero__content h1 { font-size:clamp(2.15rem,4.6vw,3.2rem); }
-  .lumi-hero__visual { height:430px; }
-  .lumi-hero__actions .btn { padding:.78rem 1rem; font-size:.88rem; }
+.lumi-hero__content { position:absolute; inset:0; z-index:3; max-width:none; pointer-events:none; }
+.lumi-hero__eyebrow, .lumi-hero__content h1, .lumi-hero__content p {
+  position:absolute !important; width:1px; height:1px; padding:0; margin:-1px;
+  overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0;
 }
+.lumi-hero__actions {
+  position:absolute; left:3.8%; top:69.8%; display:flex; flex-wrap:wrap;
+  gap:1.35vw; align-items:center; pointer-events:auto;
+}
+.lumi-hero__actions .btn {
+  margin:0; padding:.72vw 1.45vw; font-size:clamp(10px,.95vw,15px);
+  line-height:1.2; border-radius:999px; background:#c52c0a;
+  border:1.5px solid #c52c0a; color:#fff; box-shadow:0 5px 16px rgba(151,49,22,.16);
+  white-space:nowrap;
+}
+.lumi-hero__actions .btn-outline {
+  background:rgba(255,248,242,.98); color:#a52b1d; border-color:#b53b2a;
+}
+.lumi-hero__actions .btn:hover { background:#a9270b; color:#fff; }
+.lumi-hero__actions .btn-outline:hover { background:#b53b2a; color:#fff; }
+.lumi-hero__visual, .lumi-hero__features { display:none !important; }
 @media (max-width:680px) {
-  .hero.lumi-hero { margin-top:120px; min-height:0; display:flex; flex-direction:column; align-items:stretch; gap:1.4rem; padding:2.25rem 1rem 10.5rem; }
-  .lumi-hero__content { max-width:none; }
-  .lumi-hero__eyebrow { font-size:.67rem; letter-spacing:.14em; }
-  .lumi-hero__content h1 { font-size:clamp(2.15rem,9vw,3.1rem); }
-  .lumi-hero__content p { font-size:.96rem; margin-bottom:1.25rem; }
-  .lumi-hero__actions { gap:.6rem; }
-  .lumi-hero__actions .btn { flex:1 1 100%; text-align:center; padding:.82rem 1rem; }
-  .lumi-hero__visual { height:clamp(270px,75vw,390px); border-radius:22px 8px 22px 8px; }
-  .lumi-hero__features { bottom:1rem; width:calc(100% - 1.5rem); grid-template-columns:repeat(2,minmax(0,1fr)); padding:.55rem; border-radius:18px; }
-  .lumi-hero__features > div { min-height:62px; padding:.25rem; }
-  .lumi-hero__features > div + div { border-left:0; }
-  .lumi-hero__features > div:nth-child(even) { border-left:1px solid rgba(119,76,56,.35); }
-  .lumi-hero__features > div:nth-child(n+3) { border-top:1px solid rgba(119,76,56,.25); }
-  .lumi-feature-icon { font-size:1.55rem; }
-  .lumi-hero__features strong { font-size:.78rem; }
+  .hero.lumi-hero { margin-top:120px; height:51.82vw; max-height:none; }
+  .lumi-hero__actions { left:3.8%; top:69.8%; gap:1.35vw; }
+  .lumi-hero__actions .btn { padding:1.05vw 1.7vw; font-size:clamp(7px,2.15vw,10px); border-width:1px; }
 }
 @media (prefers-reduced-motion:reduce) { .lumi-hero * { scroll-behavior:auto !important; } }
 
