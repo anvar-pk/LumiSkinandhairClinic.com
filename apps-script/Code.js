@@ -33,6 +33,7 @@ function doGet(e) {
   // The page may be public, but admin data and actions require a valid
   // server-side username/password session on every call.
   if (action === 'admin') return HtmlService.createHtmlOutputFromFile('Admin').setTitle('Lumi booking admin').setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+  if (action === 'appointment') return HtmlService.createHtmlOutputFromFile('Appointment').setTitle('Book an Appointment | Dr. Shifa’s Lumi Skin & Hair Clinic').setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
   if (action === 'availabilityProbe') {
     const probeDate = String((e && e.parameter && e.parameter.date) || '');
     let probe;
@@ -1081,3 +1082,22 @@ function convertExistingAppointmentTimesTo12Hour() {
 function scheduleMinute_(value) { const parsed = parseTime_(value); if (!parsed) return null; const m = parsed.match(/^(\d{1,2}):(\d{2})(am|pm)$/); if (!m) return null; let hour = Number(m[1]) % 12; if (m[3] === 'pm') hour += 12; return hour * 60 + Number(m[2]); }
 function cellDate_(v) { if (v instanceof Date) return Utilities.formatDate(v, CFG.timezone, 'yyyy-MM-dd'); const s = String(v || '').trim(); if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s; const dm = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/); if (dm) return dm[3] + '-' + String(dm[2]).padStart(2, '0') + '-' + String(dm[1]).padStart(2, '0'); const d = new Date(s); return isNaN(d) ? '' : Utilities.formatDate(d, CFG.timezone, 'yyyy-MM-dd'); }
 function cellTime_(v) { return parseTime_(v); }
+
+
+/**
+ * Public appointment-form bridge. These functions execute inside Apps Script
+ * HTML Service, avoiding browser cross-origin JSONP and postMessage transport.
+ */
+function getAppointmentAvailability(date) {
+  const requestedDate = String(date || '');
+  return { ok: true, date: requestedDate, slots: getAvailability_(requestedDate, true) };
+}
+
+function getAppointmentFormToday() {
+  return Utilities.formatDate(new Date(), CFG.timezone, 'yyyy-MM-dd');
+}
+
+function submitAppointmentRequest(data) {
+  if (!data || typeof data !== 'object') throw new Error('Please complete the appointment form.');
+  return book_(data);
+}
