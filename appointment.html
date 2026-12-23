@@ -81,7 +81,7 @@ footer{text-align:center;color:var(--muted);padding:20px;border-top:1px solid rg
   const syncSexOther=()=>{sexOther.disabled=sex.value!=='__other_option__';}; sex.addEventListener('change',syncSexOther); syncSexOther();
   function localDateString(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');}
   function slotMinutes(value){
-    const match=String(value).trim().match(/^(\d{1,2}):(\d{2})\s*(AM|PM)?$/i);
+    const match=String(value).trim().match(/^(\\d{1,2}):(\\d{2})\\s*(AM|PM)?$/i);
     if(!match)return null;
     let hour=Number(match[1]),minute=Number(match[2]);
     if(minute>59||hour>23)return null;
@@ -105,17 +105,32 @@ footer{text-align:center;color:var(--muted);padding:20px;border-top:1px solid rg
     if(!date.value){slotGrid.innerHTML='<p class="hint">Select a date first to view available times.</p>';return;}
     availabilityRequestId++;
     const currentRequest=availabilityRequestId;
-    const callbackName='lumiAvailabilityCallback_'+Date.now()+'_'+currentRequest;
-    const script=document.createElement('script');
-    script.async=true;
+    const requestId=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
+    const frameName='lumiAvailabilityFrame_'+Date.now()+'_'+currentRequest;
+    const requestFrame=document.createElement('iframe');
+    requestFrame.name=frameName;
+    requestFrame.title='Availability response';
+    requestFrame.setAttribute('aria-hidden','true');
+    requestFrame.style.cssText='position:absolute;width:1px;height:1px;left:-9999px;border:0';
+    const requestForm=document.createElement('form');
+    requestForm.method='POST';
+    requestForm.action=endpoint;
+    requestForm.target=frameName;
+    requestForm.style.display='none';
+    const fields={action:'availability',date:date.value,requestId:requestId};
+    Object.keys(fields).forEach(key=>{
+      const input=document.createElement('input');
+      input.type='hidden';input.name=key;input.value=fields[key];
+      requestForm.appendChild(input);
+    });
     let finished=false,totalTimer;
     const cleanup=()=>{
       if(finished)return;
       finished=true;
       clearTimeout(totalTimer);
-      try{delete window[callbackName];}catch(_){window[callbackName]=undefined;}
-      script.onerror=null;
-      script.remove();
+      window.removeEventListener('message',onFrameMessage);
+      requestForm.remove();
+      requestFrame.remove();
     };
     const finish=result=>{
       if(finished)return;
@@ -127,20 +142,21 @@ footer{text-align:center;color:var(--muted);padding:20px;border-top:1px solid rg
       }
       renderSlots(remainingSlots(result.slots));
     };
-    window[callbackName]=finish;
-    script.onerror=()=>{
-      if(finished)return;
-      cleanup();
-      if(currentRequest===availabilityRequestId)slotGrid.innerHTML='<p class="hint" role="status">Clinic availability service is not responding. Please call 9606694478.</p>';
+    const onFrameMessage=event=>{
+      const data=event.data;
+      if(data&&data.lumiAvailability&&data.lumiAvailability.requestId===requestId){
+        finish(data.lumiAvailability);
+      }
     };
-    const query='?action=availability&date='+encodeURIComponent(date.value)+'&callback='+encodeURIComponent(callbackName)+'&_='+Date.now();
-    script.src=endpoint+query;
-    document.head.appendChild(script);
+    window.addEventListener('message',onFrameMessage);
+    document.body.appendChild(requestFrame);
+    document.body.appendChild(requestForm);
+    requestForm.submit();
     totalTimer=setTimeout(()=>{
       if(finished)return;
       cleanup();
       if(currentRequest===availabilityRequestId)slotGrid.innerHTML='<p class="hint" role="status">Clinic availability service is not responding. Please call 9606694478.</p>';
-    },15000);
+    },20000);
   }
   setInterval(()=>{if(date.value&&date.value===localDateString(new Date())){const buttons=Array.from(slotGrid.querySelectorAll('.slot-button'));if(buttons.length){const remaining=remainingSlots(buttons.map(b=>b.textContent));if(remaining.length!==buttons.length){const selected=time.value;if(selected&&!remaining.includes(selected))time.value='';renderSlots(remaining);}}}},30000);
   date.addEventListener('change',loadSlots);
