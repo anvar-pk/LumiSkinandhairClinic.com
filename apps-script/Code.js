@@ -58,7 +58,11 @@ function doPost(e) {
   let result;
   let channel = 'lumiBooking';
   try {
-    if (data.action === 'book') {
+    if (data.action === 'availability') {
+      channel = 'lumiAvailability';
+      const date = String(data.date || '');
+      result = { ok: true, slots: getAvailability_(date, true) };
+    } else if (data.action === 'book') {
       result = book_(data);
     } else if (data.action === 'adminRpc') {
       channel = 'lumiAdmin';
