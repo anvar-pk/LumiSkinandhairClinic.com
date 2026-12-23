@@ -33,6 +33,20 @@ function doGet(e) {
   // The page may be public, but admin data and actions require a valid
   // server-side username/password session on every call.
   if (action === 'admin') return HtmlService.createHtmlOutputFromFile('Admin').setTitle('Lumi booking admin').setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+  if (action === 'availabilityProbe') {
+    const probeDate = String((e && e.parameter && e.parameter.date) || '');
+    let probe;
+    try {
+      const slots = getAvailability_(probeDate, true);
+      probe = { ok: true, date: probeDate, count: slots.length, slots: slots };
+    } catch (err) {
+      probe = { ok: false, date: probeDate, error: String(err && err.message || err) };
+    }
+    const safe = JSON.stringify(probe).replace(/</g, '\\u003c');
+    const html = '<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lumi Availability Probe</title>' +
+      '<body style="font:16px Arial,sans-serif;padding:20px;line-height:1.5"><h2>Lumi availability server test</h2><pre style="white-space:pre-wrap;overflow-wrap:anywhere">' + safe + '</pre></body>';
+    return HtmlService.createHtmlOutput(html).setTitle('Lumi availability server test');
+  }
   const callback = String((e && e.parameter && e.parameter.callback) || '');
   let payload;
   try {
