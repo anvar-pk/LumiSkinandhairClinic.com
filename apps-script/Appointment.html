@@ -28,9 +28,9 @@ label{display:block;font-size:14px;font-weight:600;margin-bottom:7px}.required{c
 input,select,textarea{appearance:none;width:100%;min-height:49px;border:1px solid var(--line);border-radius:10px;padding:12px 14px;font:400 15px Inter,sans-serif;color:var(--text);background:#fff}
 textarea{min-height:110px;resize:vertical}input:focus,select:focus,textarea:focus{outline:3px solid rgba(193,127,89,.2);border-color:var(--accent)}input::placeholder,textarea::placeholder{color:#a18d7c}
 .patient-name{text-transform:uppercase}.hint{font-size:12px;color:var(--muted);margin:6px 0 0}
-.slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:8px}
-.slot{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;border:1px solid var(--line);border-radius:9px;padding:7px;background:#fff;font-size:14px;font-weight:600;cursor:pointer}
-.slot input{appearance:auto;width:18px;height:18px;min-height:0;margin:0;padding:0;accent-color:var(--primary)}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:6px;margin-top:6px}
+.slot{display:flex;align-items:center;justify-content:center;gap:5px;min-height:38px;border:1px solid var(--line);border-radius:8px;padding:5px 6px;background:#fff;font-size:13px;font-weight:600;cursor:pointer}
+.slot input{appearance:auto;width:16px;height:16px;min-height:0;margin:0;padding:0;accent-color:var(--primary);flex:0 0 16px}
 .slot:has(input:checked){border-color:var(--primary);background:#f8eee5}
 .slot-status{font-size:13px;color:var(--muted);margin:8px 0 0}.unavailable{font-weight:700;color:#8c2f1c}
 .confirm-note{font-size:13px;color:var(--muted);line-height:1.6;margin:4px 0 18px}.confirm-note a{color:var(--primary);font-weight:700;text-decoration:none}
@@ -38,7 +38,7 @@ textarea{min-height:110px;resize:vertical}input:focus,select:focus,textarea:focu
 .privacy{text-align:center;font-size:12px;color:var(--muted);margin:13px 0 0}.error-message{display:none;background:#fff2ed;color:#8c2f1c;border-radius:10px;padding:12px;margin:14px 0 0;font-size:13px}
 .success{display:none;text-align:center;padding:20px 4px 10px}.success-icon{width:76px;height:76px;margin:0 auto 18px;border-radius:50%;background:#e7f5ed;display:grid;place-items:center}.success h2{font:600 2rem 'Playfair Display',serif;color:var(--success);margin:0 0 10px}.success p{color:var(--muted);margin:0 auto 24px;max-width:480px}
 footer{text-align:center;color:var(--muted);padding:20px;border-top:1px solid rgba(139,69,19,.12);font-size:13px}
-@media(max-width:600px){.header-inner{padding:10px 13px}.brand-logo{height:48px}.back-link{font-size:12px;padding:9px 11px}main{padding:27px 13px 38px}.form-card{border-radius:16px}.form-grid{grid-template-columns:minmax(0,1fr);gap:0}.field-wide{grid-column:auto}.slots{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.header-inner{padding:10px 13px}.brand-logo{height:48px}.back-link{font-size:12px;padding:9px 11px}main{padding:27px 13px 38px}.form-card{border-radius:16px}.form-grid{grid-template-columns:minmax(0,1fr);gap:0}.field-wide{grid-column:auto}}
 </style>
 </head>
 <body>
