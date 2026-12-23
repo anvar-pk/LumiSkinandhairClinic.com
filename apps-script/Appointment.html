@@ -1,97 +1,128 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#8B4513">
 <title>Book an Appointment | Dr. Shifa's Lumi Skin &amp; Hair Clinic</title>
+<link rel="icon" type="image/png" sizes="256x256" href="https://lumiskinandhairclinic.com/favicon.png?v=2">
+<link rel="shortcut icon" href="https://lumiskinandhairclinic.com/favicon.ico?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&amp;family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
 <style>
-:root{--primary:#8B4513;--accent:#A45D4B;--cream:#F5EDE3;--text:#3D2914;--muted:#7A5C3C;--line:#ead9c9;--success:#218653}
-*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--text);font:16px/1.6 Arial,sans-serif}
-header{max-width:900px;margin:auto;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
-header img{width:auto;height:52px;max-width:48vw;object-fit:contain}
-a{color:var(--primary);font-weight:700;text-decoration:none}.home{background:var(--primary);color:#fff;padding:9px 15px;border-radius:30px;font-size:13px}
-main{max-width:820px;margin:0 auto;padding:25px 16px 42px}.intro{text-align:center;margin-bottom:22px}.intro h1{font:600 clamp(30px,5vw,42px)/1.2 Georgia,serif;color:var(--primary);margin:0 0 8px}.intro p{margin:0;color:var(--muted)}
-.card{background:#fff;border-radius:20px;padding:clamp(20px,5vw,40px);box-shadow:0 10px 40px #8b45131a}.logo{display:block;width:min(70%,250px);max-height:110px;object-fit:contain;margin:0 auto 22px}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}.field{margin-bottom:17px;min-width:0}.wide{grid-column:1/-1}
-label{display:block;font-size:14px;font-weight:700;margin-bottom:7px}.req{color:#a13b2b}.optional{font-weight:400;color:var(--muted);font-size:12px}
-input,select,textarea{width:100%;min-height:49px;border:1px solid var(--line);border-radius:10px;padding:12px 14px;font:16px Arial,sans-serif;color:var(--text);background:#fff}
-textarea{min-height:105px;resize:vertical}.patient{text-transform:uppercase}
+:root{--primary:#8B4513;--accent:#A45D4B;--cream:#F5EDE3;--text:#3D2914;--muted:#7A5C3C;--white:#fff;--line:#ead9c9;--success:#218653}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--text);font-family:Inter,sans-serif;line-height:1.6}
+.site-header{background:rgba(245,237,227,.98);box-shadow:0 2px 20px rgba(139,69,19,.08)}
+.header-inner{max-width:1000px;margin:auto;padding:14px 22px;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.brand{display:inline-flex;align-items:center}.brand-logo{display:block;width:auto;height:58px;max-width:48vw;object-fit:contain}
+.back-link,.home-button{display:inline-block;background:var(--primary);color:#fff;border:1px solid var(--primary);border-radius:999px;padding:10px 17px;text-decoration:none;font-size:14px;font-weight:600}
+.back-link:hover,.home-button:hover{background:transparent;color:var(--primary)}
+main{max-width:820px;margin:0 auto;padding:38px 20px 52px}.intro{text-align:center;margin-bottom:25px}
+h1{font:600 clamp(2rem,5vw,2.65rem)/1.2 'Playfair Display',serif;color:var(--primary);margin:0 0 9px}.intro p{margin:0;color:var(--muted)}
+.form-card{background:linear-gradient(135deg,#fff 0%,#fdf9f4 100%);border-radius:20px;padding:clamp(22px,5vw,42px);box-shadow:0 10px 40px rgba(139,69,19,.10)}
+.form-logo{display:block;width:min(75%,260px);height:auto;max-height:120px;object-fit:contain;margin:0 auto 22px}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}.field{margin-bottom:18px;min-width:0}.field-wide{grid-column:1/-1}
+label{display:block;font-size:14px;font-weight:600;margin-bottom:7px}.required{color:#a13b2b}.optional{font-size:12px;color:var(--muted);font-weight:400}
+input,select,textarea{appearance:none;width:100%;min-height:49px;border:1px solid var(--line);border-radius:10px;padding:12px 14px;font:400 15px Inter,sans-serif;color:var(--text);background:#fff}
+textarea{min-height:110px;resize:vertical}input:focus,select:focus,textarea:focus{outline:3px solid rgba(193,127,89,.2);border-color:var(--accent)}input::placeholder,textarea::placeholder{color:#a18d7c}
+.patient-name{text-transform:uppercase}.hint{font-size:12px;color:var(--muted);margin:6px 0 0}
 .slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:8px}
-.slot{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;border:1px solid var(--line);border-radius:9px;padding:7px;background:#fff;font-size:14px;font-weight:600}
-.slot input{width:18px;height:18px;min-height:0;margin:0;accent-color:var(--primary)}
+.slot{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;border:1px solid var(--line);border-radius:9px;padding:7px;background:#fff;font-size:14px;font-weight:600;cursor:pointer}
+.slot input{appearance:auto;width:18px;height:18px;min-height:0;margin:0;padding:0;accent-color:var(--primary)}
 .slot:has(input:checked){border-color:var(--primary);background:#f8eee5}
-.status{font-size:14px;color:var(--muted);margin:8px 0}.unavailable{font-weight:700;color:#8c2f1c}
-.note{font-size:13px;color:var(--muted);margin:7px 0 18px}.submit{width:100%;border:0;border-radius:40px;background:var(--accent);color:#fff;padding:16px;font-size:17px;font-weight:700;cursor:pointer}.submit:disabled{opacity:.65}
-.error{display:none;background:#fff0eb;color:#8c2f1c;padding:12px;border-radius:10px;margin-top:12px;font-weight:700}.success{display:none;text-align:center;padding:25px 5px}.success h2{color:var(--success);font:600 30px Georgia,serif}
-footer{text-align:center;color:var(--muted);font-size:12px;padding:18px}
-@media(max-width:600px){header{padding:10px 13px}header img{height:44px}.home{font-size:12px;padding:8px 10px}main{padding:18px 12px 30px}.grid{grid-template-columns:1fr}.wide{grid-column:auto}.slots{grid-template-columns:repeat(2,minmax(0,1fr))}.card{border-radius:16px}}
+.slot-status{font-size:13px;color:var(--muted);margin:8px 0 0}.unavailable{font-weight:700;color:#8c2f1c}
+.confirm-note{font-size:13px;color:var(--muted);line-height:1.6;margin:4px 0 18px}.confirm-note a{color:var(--primary);font-weight:700;text-decoration:none}
+.submit-button{width:100%;border:0;border-radius:999px;background:var(--accent);color:#fff;padding:15px 20px;font:600 16px Inter,sans-serif;cursor:pointer;margin-top:4px}.submit-button:hover{background:#874535}.submit-button:disabled{opacity:.65;cursor:wait}
+.privacy{text-align:center;font-size:12px;color:var(--muted);margin:13px 0 0}.error-message{display:none;background:#fff2ed;color:#8c2f1c;border-radius:10px;padding:12px;margin:14px 0 0;font-size:13px}
+.success{display:none;text-align:center;padding:20px 4px 10px}.success-icon{width:76px;height:76px;margin:0 auto 18px;border-radius:50%;background:#e7f5ed;display:grid;place-items:center}.success h2{font:600 2rem 'Playfair Display',serif;color:var(--success);margin:0 0 10px}.success p{color:var(--muted);margin:0 auto 24px;max-width:480px}
+footer{text-align:center;color:var(--muted);padding:20px;border-top:1px solid rgba(139,69,19,.12);font-size:13px}
+@media(max-width:600px){.header-inner{padding:10px 13px}.brand-logo{height:48px}.back-link{font-size:12px;padding:9px 11px}main{padding:27px 13px 38px}.form-card{border-radius:16px}.form-grid{grid-template-columns:minmax(0,1fr);gap:0}.field-wide{grid-column:auto}.slots{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
-<header><a href="https://lumiskinandhairclinic.com/"><img src="https://lumiskinandhairclinic.com/lumi-logo.png" alt="Dr. Shifa's Lumi Skin and Hair Clinic"></a><a class="home" href="https://lumiskinandhairclinic.com/">← Homepage</a></header>
+<header class="site-header"><div class="header-inner"><a class="brand" href="https://lumiskinandhairclinic.com/" aria-label="Lumi homepage"><img class="brand-logo" src="https://lumiskinandhairclinic.com/lumi-logo.png" alt="Dr. Shifa's Lumi Skin and Hair Clinic"></a><a class="back-link" href="https://lumiskinandhairclinic.com/">← Back to Homepage</a></div></header>
 <main>
-<section class="intro"><h1>Book an Appointment</h1><p>Request a visit with Dr. Shifa's Lumi Skin &amp; Hair Clinic.</p></section>
-<section class="card">
-<img class="logo" src="https://lumiskinandhairclinic.com/lumi-logo.png" alt="Lumi Skin &amp; Hair Clinic">
-<form id="bookingForm">
-<div class="grid">
-<div class="field"><label for="fullName">Full Name <span class="req">*</span></label><input id="fullName" class="patient" maxlength="120" autocomplete="name" required placeholder="Your full name"></div>
-<div class="field"><label for="mobile">Mobile Number <span class="req">*</span></label><input id="mobile" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" required placeholder="e.g. 9606694478"></div>
-<div class="field"><label for="age">Age <span class="req">*</span></label><input id="age" type="number" min="1" max="120" step="1" required placeholder="Your age"></div>
-<div class="field"><label for="email">Email <span class="optional">(optional)</span></label><input id="email" type="email" autocomplete="email" placeholder="you@example.com"></div>
-<div class="field"><label for="sex">Sex <span class="req">*</span></label><select id="sex" required><option value="">Select an option</option><option>Male</option><option>Female</option><option>Other</option></select></div>
-<div class="field"><label for="treatment">Treatment <span class="optional">(optional)</span></label><select id="treatment"><option value="">Select treatment</option><option>Clinical Dermatology</option><option>Cosmetic Dermatology</option></select></div>
-<div class="field"><label for="appointmentDate">Appointment Date <span class="req">*</span></label><input id="appointmentDate" type="date" required></div>
-<div class="field wide"><label>Appointment Time <span class="req">*</span></label><div id="slots" class="slots" aria-live="polite"></div><p id="slotStatus" class="status">Select a date to view available times.</p></div>
-<div class="field wide"><label for="message">Message <span class="optional">(optional)</span></label><textarea id="message" maxlength="2000" placeholder="Anything you'd like us to know?"></textarea></div>
-</div>
-<p class="note">You will get a confirmation call for the appointment date and time. Else please contact <a href="tel:9606694478">9606694478</a> to confirm.</p>
-<button class="submit" id="submit" type="submit">Request Appointment</button>
-<div id="error" class="error" role="alert"></div>
-</form>
-<section id="success" class="success" aria-live="polite"><h2>Appointment Request Received</h2><p>Thank you for choosing Dr. Shifa's Lumi Skin &amp; Hair Clinic. Our team will call you to confirm your appointment date and time.</p><p>For assistance call <a href="tel:9606694478">9606694478</a>.</p><a class="home" href="https://lumiskinandhairclinic.com/">Back to LUMI Homepage</a></section>
-</section></main><footer>© 2026 Dr. Shifa's Lumi Skin &amp; Hair Clinic. All rights reserved.</footer>
+  <section class="intro"><h1>Book an Appointment</h1><p>Request a visit with Dr. Shifa's Lumi Skin &amp; Hair Clinic.</p></section>
+  <section class="form-card" aria-label="Appointment booking">
+    <img class="form-logo" src="https://lumiskinandhairclinic.com/lumi-logo.png" alt="Lumi Skin &amp; Hair Clinic">
+    <form id="appointmentForm" autocomplete="on">
+      <div class="form-grid">
+        <div class="field"><label for="fullName">Full Name <span class="required">*</span></label><input id="fullName" class="patient-name" type="text" autocomplete="name" placeholder="Your full name" maxlength="120" required></div>
+        <div class="field"><label for="mobile">Mobile Number <span class="required">*</span></label><input id="mobile" type="tel" inputmode="tel" autocomplete="tel" placeholder="e.g. 9606694478" maxlength="30" required></div>
+        <div class="field"><label for="age">Age <span class="required">*</span></label><input id="age" type="number" min="1" max="120" step="1" placeholder="Your age" required></div>
+        <div class="field"><label for="email">Email <span class="optional">(optional)</span></label><input id="email" type="email" autocomplete="email" placeholder="you@example.com"></div>
+        <div class="field"><label for="sex">Sex <span class="required">*</span></label><select id="sex" required><option value="" selected>Select an option</option><option value="Male">Male</option><option value="Female">Female</option><option value="Other">Other</option></select></div>
+        <div class="field"><label for="treatment">Treatment <span class="optional">(optional)</span></label><select id="treatment"><option value="" selected>Select treatment</option><option value="Clinical Dermatology">Clinical Dermatology</option><option value="Cosmetic Dermatology">Cosmetic Dermatology</option></select></div>
+        <div class="field"><label for="appointmentDate">Appointment Date <span class="required">*</span></label><input id="appointmentDate" type="date" required></div>
+        <div class="field field-wide"><label>Appointment Time <span class="required">*</span></label><div id="slots" class="slots" role="radiogroup" aria-label="Available appointment times"></div><p id="slotStatus" class="slot-status">Select a date to view available times.</p></div>
+        <div class="field field-wide"><label for="message">Message <span class="optional">(optional)</span></label><textarea id="message" rows="4" maxlength="2000" placeholder="Anything you'd like us to know?"></textarea></div>
+      </div>
+      <p class="confirm-note">You will get a confirmation call for the appointment date and time else Please contact: <a href="tel:9606694478">9606694478</a> to confirm</p>
+      <button class="submit-button" id="submitButton" type="submit">Request Appointment</button>
+      <p class="privacy">Your appointment request will be sent securely to LUMI's booking form.</p>
+      <p class="error-message" id="errorMessage" role="alert"></p>
+    </form>
+    <section class="success" id="successScreen" role="status" aria-live="polite">
+      <div class="success-icon" aria-hidden="true"><svg width="42" height="42" viewBox="0 0 24 24" fill="none"><path d="m5 12.5 4.2 4.2L19.5 6.8" stroke="#218653" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <h2>Appointment Request Received</h2>
+      <p>Thank you for choosing Dr. Shifa's Lumi Skin &amp; Hair Clinic. Our team will call you to confirm your appointment date and time.</p>
+      <p class="confirm-note">If you do not receive a call, please contact <a href="tel:9606694478">9606694478</a> to confirm.</p>
+      <a class="home-button" href="https://lumiskinandhairclinic.com/">Back to LUMI Homepage</a>
+    </section>
+  </section>
+</main>
+<footer>© 2026 Dr. Shifa's Lumi Skin &amp; Hair Clinic. All rights reserved.</footer>
 <script>
 (function(){
- const $=id=>document.getElementById(id), form=$('bookingForm'), date=$('appointmentDate'), slots=$('slots'), slotStatus=$('slotStatus'), submit=$('submit'), error=$('error');
- let selectedTime='', loading=false;
- function setStatus(msg,unavailable){slotStatus.textContent=msg;slotStatus.className=unavailable?'status unavailable':'status';}
+ const $=id=>document.getElementById(id),form=$('appointmentForm'),date=$('appointmentDate'),slots=$('slots'),status=$('slotStatus'),button=$('submitButton'),error=$('errorMessage'),success=$('successScreen');
+ let selectedTime='',loading=false,requestSerial=0;
+ function setStatus(message,unavailable){status.textContent=message;status.className=unavailable?'slot-status unavailable':'slot-status';}
  function renderSlots(list){
   slots.innerHTML='';selectedTime='';
   if(!Array.isArray(list)||!list.length){setStatus('Sorry selected date slots are not available plz contact Clinic 9606694478',true);return;}
-  list.forEach(t=>{
+  list.forEach(time=>{
    const label=document.createElement('label');label.className='slot';
-   const input=document.createElement('input');input.type='radio';input.name='appointmentTime';input.value=t;input.required=true;
-   input.addEventListener('change',()=>{selectedTime=t;});
-   const span=document.createElement('span');span.textContent=t;
-   label.append(input,span);slots.appendChild(label);
+   const radio=document.createElement('input');radio.type='radio';radio.name='appointmentTime';radio.value=time;radio.required=true;
+   radio.addEventListener('change',()=>{selectedTime=time;});
+   const span=document.createElement('span');span.textContent=time;
+   label.append(radio,span);slots.appendChild(label);
   });
   setStatus('Select one available appointment time.',false);
  }
  function loadSlots(){
-  selectedTime='';slots.innerHTML='';error.style.display='none';
+  const serial=++requestSerial;selectedTime='';slots.innerHTML='';error.style.display='none';
   if(!date.value){setStatus('Select a date to view available times.',false);return;}
   setStatus('Loading available times…',false);
   google.script.run.withSuccessHandler(res=>{
+   if(serial!==requestSerial)return;
    if(!res||!res.ok){setStatus('Availability unavailable. Please call 9606694478.',true);return;}
    renderSlots(res.slots||[]);
-  }).withFailureHandler(err=>{setStatus('Availability unavailable. Please call 9606694478.',true);console.error(err);}).getAppointmentAvailability(date.value);
+  }).withFailureHandler(err=>{
+   if(serial!==requestSerial)return;
+   setStatus('Availability unavailable. Please call 9606694478.',true);console.error(err);
+  }).getAppointmentAvailability(date.value);
  }
- google.script.run.withSuccessHandler(today=>{date.min=today;date.value=today;loadSlots();}).withFailureHandler(()=>{const d=new Date();const local=new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);date.min=local;date.value=local;loadSlots();}).getAppointmentFormToday();
+ google.script.run.withSuccessHandler(today=>{date.min=today;date.value=today;loadSlots();}).withFailureHandler(()=>{
+  const d=new Date(),local=new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);date.min=local;date.value=local;loadSlots();
+ }).getAppointmentFormToday();
  date.addEventListener('change',loadSlots);
  form.addEventListener('submit',e=>{
   e.preventDefault();error.style.display='none';
   if(!selectedTime){error.textContent='Please select an available appointment time.';error.style.display='block';return;}
   if(loading)return;
-  loading=true;submit.disabled=true;submit.textContent='Submitting…';
-  const data={fullName:$('fullName').value.trim().toUpperCase(),mobile:$('mobile').value.trim(),age:$('age').value, email:$('email').value.trim(),sex:$('sex').value,treatment:$('treatment').value,appointmentDate:date.value,appointmentTime:selectedTime,message:$('message').value.trim()};
+  loading=true;button.disabled=true;button.textContent='Submitting…';
+  const data={fullName:$('fullName').value.trim().toUpperCase(),mobile:$('mobile').value.trim(),age:$('age').value,email:$('email').value.trim(),sex:$('sex').value,treatment:$('treatment').value,appointmentDate:date.value,appointmentTime:selectedTime,message:$('message').value.trim()};
   google.script.run.withSuccessHandler(res=>{
    loading=false;
-   if(res&&res.ok){form.style.display='none';$('success').style.display='block';window.scrollTo({top:0,behavior:'smooth'});}
-   else{submit.disabled=false;submit.textContent='Request Appointment';error.textContent=(res&&res.error)||'Unable to submit. Please try again or call 9606694478.';error.style.display='block';loadSlots();}
+   if(res&&res.ok){form.style.display='none';success.style.display='block';$('formLogo')?.style?.setProperty('display','none');document.querySelector('.form-logo').style.display='none';document.querySelector('.intro').scrollIntoView({behavior:'smooth',block:'start'});}
+   else{button.disabled=false;button.textContent='Request Appointment';error.textContent=(res&&res.error)||'That time is no longer available. Please select another.';error.style.display='block';loadSlots();}
   }).withFailureHandler(err=>{
-   loading=false;submit.disabled=false;submit.textContent='Request Appointment';error.textContent=(err&&err.message)||'Unable to submit. Please call 9606694478.';error.style.display='block';
+   loading=false;button.disabled=false;button.textContent='Request Appointment';error.textContent=(err&&err.message)||'Unable to submit. Please call 9606694478.';error.style.display='block';
   }).submitAppointmentRequest(data);
  });
 })();
-</script></body></html>
+</script>
+</body>
+</html>
