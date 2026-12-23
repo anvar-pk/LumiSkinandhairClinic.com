@@ -4,7 +4,7 @@
   <base target="_top">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <style>
-    body{font:16px Arial,sans-serif;background:#f5ede3;color:#3d2914;max-width:1000px;margin:24px auto;padding:0 14px}
+    body{font:16px Arial,sans-serif;background:#f5ede3;color:#3d2914;width:100%;max-width:1000px;margin:24px auto;padding:0 14px;overflow-x:hidden}
     main{background:#fff;border-radius:16px;padding:22px;box-shadow:0 5px 25px #8b451322}
     h1,h2,h3{color:#8b4513}label{display:block;margin:12px 0 5px}
     input,select,button{font:inherit;padding:10px;border:1px solid #d8c5b4;border-radius:8px;max-width:100%}
@@ -16,6 +16,23 @@
     #app{display:none}table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid #eadfd5;padding:8px;text-align:left}
     .hint{color:#765f4b;font-size:13px}.login{padding:18px;background:#fbf7f2;border-radius:12px}
     .page{display:none}.page.active{display:block}.navbtn{background:#476b43}
+    *{box-sizing:border-box}
+    main{width:100%;min-width:0}
+    .panel .row{max-width:100%}
+    .field{min-width:min(180px,100%)}
+    input,select,button{max-width:100%}
+    @media(max-width:600px){
+      body{margin:0 auto;padding:18px 10px 24px}
+      main{padding:16px;border-radius:14px}
+      h1{font-size:24px;line-height:1.25}
+      h2{font-size:21px;line-height:1.25}
+      .row{gap:10px}
+      .field{flex:1 1 145px;min-width:0}
+      .field input,.field select{width:100%}
+      button{white-space:normal}
+      .panel{margin-top:18px}
+      .panel table{min-width:620px}
+    }
   </style>
 </head>
 <body>
@@ -34,6 +51,16 @@
     <div class="row"><strong id="identity"></strong><button class="danger" onclick="signOut()">Sign out</button></div>
 
     <div id="controlPage" class="page active">
+      <section class="panel" id="cleanupPanel">
+        <h2>Worksheet cleanup</h2>
+        <p class="hint">Use these options to remove old Block/Unblock entries from the booking controls worksheet.</p>
+        <p>
+          <button id="compactHistoryButton" class="danger" onclick="compactControlHistory()">Clean old Block/Unblock history</button>
+          <button id="clearControlsButton" class="danger" onclick="clearAllBookingControls()">Clear all Block/Unblock entries</button>
+        </p>
+        <div id="cleanupStatus" class="inline-status" role="status" aria-live="polite"></div>
+        <p class="hint">Clean old history keeps the latest state for each date/slot. Clear all entries removes every date and slot override. Weekly schedule, appointment bookings and activity records are preserved.</p>
+      </section>
       <section class="panel">
         <h2>Appointment controls</h2>
         <p class="hint">Manage individual dates and time slots. Each appointment is 15 minutes.</p>
@@ -194,6 +221,30 @@ function selectedDate(){
   const date=document.getElementById('date').value;
   if(!date)throw new Error('Please select an appointment date.');
   return date;
+}
+async function compactControlHistory(){
+  const button=document.getElementById('compactHistoryButton');
+  button.disabled=true;
+  try{
+    showInline('cleanupStatus','Cleaning old Block/Unblock history…','pending');
+    const result=await rpc('compactControls');
+    showInline('cleanupStatus','Cleanup completed. '+result.before+' entries checked; '+result.removed+' old entries removed; '+result.after+' latest entries retained. Appointment bookings and activity logs were not changed.','success');
+  }catch(e){
+    showInline('cleanupStatus','Cleanup failed. '+(e.message||String(e)),'error');
+  }finally{button.disabled=false;}
+}
+async function clearAllBookingControls(){
+  if(!window.confirm('Clear ALL date and slot Block/Unblock entries? The weekly schedule, appointment bookings and activity records will remain unchanged.'))return;
+  const button=document.getElementById('clearControlsButton');
+  button.disabled=true;
+  try{
+    showInline('cleanupStatus','Clearing all date and slot Block/Unblock entries…','pending');
+    const result=await rpc('clearControls');
+    showInline('cleanupStatus','All date/slot overrides cleared. '+result.cleared+' rows removed. Weekly schedule, appointment bookings and activity records were preserved.','success');
+    await load();
+  }catch(e){
+    showInline('cleanupStatus','Could not clear Block/Unblock entries. '+(e.message||String(e)),'error');
+  }finally{button.disabled=false;}
 }
 async function act(action){
   try{
