@@ -26,27 +26,23 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f7f4f0;padding:14px;
  document.getElementById('test').addEventListener('click',function(){
   const date=document.getElementById('date').value;
   if(!date){status.textContent='Choose a date first.';return;}
-  const cb='lumiDiag_'+Date.now();
-  const script=document.createElement('script');
+  status.textContent='Testing iframe postMessage transport…';
+  result.textContent='Waiting for Apps Script…';
+  const frame=document.createElement('iframe');
+  frame.style.cssText='position:absolute;width:1px;height:1px;left:-9999px;border:0';
   let finished=false;
-  const cleanup=()=>{delete window[cb];script.remove();};
-  const timer=setTimeout(()=>{if(finished)return;finished=true;cleanup();status.textContent='TIMEOUT: Script did not return a callback within 20 seconds.';},20000);
-  window[cb]=data=>{
+  const cleanup=()=>{window.removeEventListener('message',onMessage);frame.remove();};
+  const timer=setTimeout(()=>{if(finished)return;finished=true;cleanup();status.textContent='IFRAME TIMEOUT: No message received within 20 seconds.';result.textContent='The Apps Script iframe response did not reach this page.';},20000);
+  function onMessage(e){
+   if(!e.data||!e.data.lumiAvailability)return;
    if(finished)return;finished=true;clearTimeout(timer);cleanup();
-   status.textContent='SUCCESS: JSONP callback executed.';
+   const data=e.data.lumiAvailability;
+   status.textContent=data.ok?'SUCCESS: iframe postMessage returned availability.':'RESPONSE RECEIVED: Apps Script returned an error.';
    result.textContent=JSON.stringify(data,null,2);
-  };
-  script.onerror=()=>{
-   if(finished)return;finished=true;clearTimeout(timer);cleanup();
-   status.textContent='SCRIPT ERROR: Browser failed to load or execute the Apps Script response.';
-   result.textContent='The direct endpoint may work, but this website-origin script request failed.';
-  };
-  script.onload=()=>{
-   if(!finished)status.textContent='Script loaded; waiting for callback…';
-  };
-  script.src=endpoint+'?action=availability&date='+encodeURIComponent(date)+'&callback='+cb+'&_='+Date.now();
-  status.textContent='Requesting availability…';
-  document.head.appendChild(script);
+  }
+  window.addEventListener('message',onMessage);
+  frame.src=endpoint+'?action=availability&transport=iframe&date='+encodeURIComponent(date)+'&_='+Date.now();
+  document.body.appendChild(frame);
  });
 })();
 </script></body></html>
