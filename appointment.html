@@ -1,6 +1,24 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Opening Lumi Appointment Booking…</title>
-<style>body{margin:0;background:#f5ede3;color:#3d2914;font:16px Arial,sans-serif;display:grid;min-height:100vh;place-items:center;text-align:center;padding:24px;box-sizing:border-box}.card{max-width:520px;background:#fff;padding:30px;border-radius:18px}a{color:#8b4513;font-weight:bold}</style></head>
-<body><main class="card"><h2>Opening Lumi Appointment Booking…</h2><p>The secure booking form is loading.</p><p>If you are not redirected automatically, <a href="https://script.google.com/macros/s/AKfycbz9YjE1w-X9EajD-1HM2bKneqhgNq4NGQbrL_UuS7L7j5-SxQ0iARC41tOgj6AVSOdc/exec?action=appointment">tap here to open the appointment form</a>.</p></main>
-<script>location.replace('https://script.google.com/macros/s/AKfycbz9YjE1w-X9EajD-1HM2bKneqhgNq4NGQbrL_UuS7L7j5-SxQ0iARC41tOgj6AVSOdc/exec?action=appointment');</script>
-</body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#F5EDE3">
+<meta name="robots" content="noindex">
+<title>Book an Appointment | Dr. Shifa's Lumi Skin &amp; Hair Clinic</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;min-height:100%;background:#F5EDE3}
+body{overflow-x:hidden}
+#booking-frame{display:block;width:100%;height:100vh;height:100dvh;min-height:700px;border:0;background:#F5EDE3}
+@supports(height:100svh){#booking-frame{height:100svh}}
+</style>
+</head>
+<body>
+<iframe id="booking-frame"
+ src="https://script.google.com/macros/s/AKfycbz9YjE1w-X9EajD-1HM2bKneqhgNq4NGQbrL_UuS7L7j5-SxQ0iARC41tOgj6AVSOdc/exec?action=appointment"
+ title="Lumi Skin &amp; Hair Clinic appointment booking"
+ loading="eager"
+ referrerpolicy="strict-origin-when-cross-origin"></iframe>
+</body>
+</html>
