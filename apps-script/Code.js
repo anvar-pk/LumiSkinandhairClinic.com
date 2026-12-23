@@ -33,11 +33,19 @@ function doGet(e) {
   // The page may be public, but admin data and actions require a valid
   // server-side username/password session on every call.
   if (action === 'admin') return HtmlService.createHtmlOutputFromFile('Admin').setTitle('Lumi booking admin').setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
-  const payload = action === 'availability'
-    ? { ok: true, slots: getAvailability_(e.parameter.date || '') }
-    : { ok: true, service: 'Lumi Appointment Availability' };
+  const callback = String((e && e.parameter && e.parameter.callback) || '');
+  let payload;
+  try {
+    payload = action === 'availability'
+      ? { ok: true, slots: getAvailability_((e && e.parameter && e.parameter.date) || '') }
+      : { ok: true, service: 'Lumi Appointment Availability' };
+  } catch (err) {
+    // Always return a valid JSON/JSONP response so the booking page can show
+    // a real service error instead of mistaking it for an empty schedule.
+    console.error('Availability request failed: ' + String(err && err.stack || err));
+    payload = { ok: false, error: 'Availability service is temporarily unavailable. Please call 9606694478.' };
+  }
   const json = JSON.stringify(payload);
-  const callback = String((e.parameter && e.parameter.callback) || '');
   if (callback && /^[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*$/.test(callback)) {
     return ContentService.createTextOutput(callback + '(' + json + ');').setMimeType(ContentService.MimeType.JAVASCRIPT);
   }
