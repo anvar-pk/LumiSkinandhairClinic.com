@@ -1,0 +1,43 @@
+/* LUMI Christmas 2026 — optional visual layer.
+   Decorative only; no layout, form, booking, or data changes. */
+:root {
+  --lumi-xmas-green: #173C32;
+  --lumi-xmas-gold: #C5A15B;
+  --lumi-xmas-ivory: #F8F3EA;
+}
+.lumi-xmas-layer {
+  position: fixed; inset: 0; z-index: 1200; overflow: hidden;
+  pointer-events: none; contain: strict;
+}
+.lumi-xmas-flake {
+  position: absolute; top: -2rem; left: var(--x, 50%);
+  color: rgba(255,255,255,.86);
+  text-shadow: 0 1px 5px rgba(23,60,50,.18);
+  font: 400 var(--size, 12px)/1 Georgia, serif;
+  opacity: var(--opacity, .55);
+  animation: lumi-xmas-fall var(--duration, 15s) linear var(--delay, 0s) infinite;
+}
+.lumi-xmas-glow {
+  position: absolute; width: 5px; height: 5px; border-radius: 50%;
+  left: var(--x, 50%); top: var(--y, 30%);
+  background: var(--lumi-xmas-gold); opacity: 0;
+  box-shadow: 0 0 9px 2px rgba(197,161,91,.42);
+  animation: lumi-xmas-twinkle var(--duration, 4.5s) ease-in-out var(--delay, 0s) infinite;
+}
+@keyframes lumi-xmas-fall {
+  0% { transform: translate3d(0,-2vh,0) rotate(0deg); }
+  100% { transform: translate3d(var(--drift, 24px),108vh,0) rotate(220deg); }
+}
+@keyframes lumi-xmas-twinkle {
+  0%,100% { opacity: 0; transform: scale(.55); }
+  45%,60% { opacity: .65; transform: scale(1); }
+}
+.lumi-xmas-accent {
+  border-color: rgba(197,161,91,.48) !important;
+  box-shadow: 0 12px 34px rgba(23,60,50,.07), 0 0 0 1px rgba(197,161,91,.08);
+}
+@media (max-width: 600px) { .lumi-xmas-flake { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) {
+  .lumi-xmas-layer { display: none !important; }
+  .lumi-xmas-flake, .lumi-xmas-glow { animation: none !important; }
+}
