@@ -1204,6 +1204,8 @@
 .services-page-actions{text-align:center;padding:0 1rem 3rem}
 @media(max-width:768px){.services-page-intro{margin-top:110px;padding:2rem 1rem 0}}
 </style>
+
+<link rel="stylesheet" href="lumi-animations.css">
 </head>
 <body>
 <nav>
@@ -1335,5 +1337,7 @@ const mobileMenu=document.querySelector('.mobile-menu');
 const navLinks=document.querySelector('.nav-links');
 if(mobileMenu&&navLinks){mobileMenu.addEventListener('click',()=>{navLinks.classList.toggle('active');mobileMenu.textContent=navLinks.classList.contains('active')?'✕':'☰';});navLinks.querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>{navLinks.classList.remove('active');mobileMenu.textContent='☰';}));}
 </script>
+
+<script src="lumi-animations.js" defer></script>
 </body>
 </html>
