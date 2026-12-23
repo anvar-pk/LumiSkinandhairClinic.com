@@ -105,6 +105,7 @@ footer{text-align:center;color:var(--muted);padding:20px;border-top:1px solid rg
     if(!date.value){slotGrid.innerHTML='<p class="hint">Select a date first to view available times.</p>';return;}
     availabilityRequestId++;
     const currentRequest=availabilityRequestId;
+    const requestId=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
     const frameName='lumiAvailabilityFrame_'+Date.now()+'_'+currentRequest;
     const requestFrame=document.createElement('iframe');
     requestFrame.name=frameName;
@@ -116,13 +117,13 @@ footer{text-align:center;color:var(--muted);padding:20px;border-top:1px solid rg
     requestForm.action=endpoint;
     requestForm.target=frameName;
     requestForm.style.display='none';
-    const fields={action:'availability',date:date.value};
+    const fields={action:'availability',date:date.value,requestId:requestId};
     Object.keys(fields).forEach(key=>{
       const input=document.createElement('input');
       input.type='hidden';input.name=key;input.value=fields[key];
       requestForm.appendChild(input);
     });
-    let finished=false;
+    let finished=false,totalTimer;
     const cleanup=()=>{
       if(finished)return;
       finished=true;
@@ -142,15 +143,16 @@ footer{text-align:center;color:var(--muted);padding:20px;border-top:1px solid rg
       renderSlots(remainingSlots(result.slots));
     };
     const onFrameMessage=event=>{
-      if(event.source!==requestFrame.contentWindow)return;
       const data=event.data;
-      if(data&&data.lumiAvailability)finish(data.lumiAvailability);
+      if(data&&data.lumiAvailability&&data.lumiAvailability.requestId===requestId){
+        finish(data.lumiAvailability);
+      }
     };
     window.addEventListener('message',onFrameMessage);
     document.body.appendChild(requestFrame);
     document.body.appendChild(requestForm);
     requestForm.submit();
-    const totalTimer=setTimeout(()=>{
+    totalTimer=setTimeout(()=>{
       if(finished)return;
       cleanup();
       if(currentRequest===availabilityRequestId)slotGrid.innerHTML='<p class="hint" role="status">Clinic availability service is not responding. Please call 9606694478.</p>';
