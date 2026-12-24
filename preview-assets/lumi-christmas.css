@@ -93,3 +93,59 @@
     margin-top: 120px;
   }
 }
+
+
+/* Shared reception-photo treatment across the public preview pages and registration form. */
+:root {
+  --lumi-reception-photo: url("47CFE67E-5E5E-4E13-9677-2137B0A67C36.png");
+}
+html, body {
+  min-height: 100%;
+}
+body {
+  background-color: #f7f1e9 !important;
+  background-image:
+    linear-gradient(rgba(255,255,255,.78), rgba(255,255,255,.78)),
+    url("47CFE67E-5E5E-4E13-9677-2137B0A67C36.png") !important;
+  background-position: center center, center center;
+  background-size: cover, cover;
+  background-attachment: fixed, fixed;
+  background-repeat: no-repeat, no-repeat;
+}
+/* Use the same reception photograph behind secondary page introductions. */
+.hero:not(.lumi-hero), .seo-hero {
+  background-color: #f5e6d8 !important;
+  background-image:
+    linear-gradient(rgba(255,255,255,.68), rgba(255,255,255,.68)),
+    url("47CFE67E-5E5E-4E13-9677-2137B0A67C36.png") !important;
+  background-size: cover !important;
+  background-position: center center !important;
+  background-repeat: no-repeat !important;
+}
+/* Wider, natural-proportion homepage hero: fill the viewport without stretching the photo. */
+.hero.lumi-hero {
+  height: 56.25vw !important;
+  max-height: 960px !important;
+  min-height: 0 !important;
+  background-size: cover !important;
+  background-position: center center !important;
+}
+/* Keep registration fields legible while allowing the reception image to show around them. */
+.form-card {
+  background: rgba(255,255,255,.90) !important;
+  -webkit-backdrop-filter: blur(7px);
+  backdrop-filter: blur(7px);
+  border: 1px solid rgba(255,255,255,.72);
+}
+@media (max-width: 680px) {
+  body {
+    background-attachment: scroll, scroll;
+    background-position: center top, center top;
+  }
+  .hero.lumi-hero {
+    height: 56.25vw !important;
+    max-height: none !important;
+    background-size: cover !important;
+    background-position: center center !important;
+  }
+}
