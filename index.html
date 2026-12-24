@@ -1225,6 +1225,26 @@
 
 <link rel="stylesheet" href="lumi-animations.css">
  <link rel="stylesheet" href="lumi-christmas.css">
+
+<style id="lumi-wide-reception-hero">
+  /* Theme-only: display the reception photograph as a wide, full-viewport hero. */
+  .hero {
+    height: 56.25vw !important;
+    max-height: 960px !important;
+    min-height: 0 !important;
+    padding: 0 2rem !important;
+    background-size: 100% 100% !important;
+    background-position: center center !important;
+  }
+  @media (max-width: 680px) {
+    .hero {
+      height: 56.25vw !important;
+      max-height: none !important;
+      padding: 0 1rem !important;
+      background-size: 100% 100% !important;
+    }
+  }
+</style>
 </head>
 <body>
 <!-- Navigation -->
