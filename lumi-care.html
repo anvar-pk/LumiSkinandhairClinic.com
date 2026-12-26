@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#176b63">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Lumi Care">
+<link rel="manifest" href="lumi-care.webmanifest">
+<link rel="apple-touch-icon" href="lumi-logo.png">
+<title>Lumi Care | Clinic Management</title>
+<style>
+:root{color-scheme:light;--ink:#183b38;--muted:#6b817d;--teal:#176b63;--teal2:#e8f4f1;--line:#e3ece9;--paper:#f5f9f7;--white:#fff;--gold:#b58a42;--red:#b74343}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 0 calc(84px + env(safe-area-inset-bottom))}
+button,input,select{font:inherit}button{border:0;border-radius:12px;padding:11px 14px;background:var(--teal);color:white;font-weight:650;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}.secondary{background:#edf4f1;color:var(--ink)}.danger{background:#fff0ee;color:#a23b36}
+header{background:linear-gradient(125deg,#145b55,#23877a);color:white;padding:20px 18px 22px;border-radius:0 0 24px 24px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{display:flex;align-items:center;gap:10px}.brand img{width:42px;height:42px;object-fit:contain;background:white;border-radius:12px;padding:3px}.brand strong{display:block;font-size:20px;letter-spacing:.2px}.brand small{opacity:.82}.top button{background:#ffffff20;border:1px solid #ffffff45;color:white}
+main{max-width:980px;margin:auto;padding:16px}.login{background:white;margin:20px auto;padding:24px;border-radius:20px;max-width:460px;box-shadow:0 8px 28px #184b4010}.login h2{margin-top:0}.muted{color:var(--muted)}.notice{padding:12px 14px;border-radius:12px;background:#edf4f1;color:#45635e;margin:12px 0;white-space:pre-wrap}.notice.error{background:#fff0ee;color:#a23b36}.notice.ok{background:#e9f6ed;color:#246c3a}
+#app{display:none}.greeting{margin:10px 2px 16px}.greeting h1{font-size:23px;margin:0 0 4px}.greeting p{margin:0;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.stat{background:white;border:1px solid var(--line);border-radius:16px;padding:14px;min-width:0}.stat b{display:block;font-size:26px;color:var(--teal)}.stat span{font-size:12px;color:var(--muted)}
+.tools{display:flex;gap:9px;flex-wrap:wrap;margin:18px 0 12px}.tools input{flex:1;min-width:160px}.field,input,select{border:1px solid #d8e5e0;border-radius:11px;padding:11px;background:white;color:var(--ink);min-width:0}
+.section-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:18px 2px 10px}.section-title h2{font-size:18px;margin:0}.section-title span{font-size:12px;color:var(--muted)}
+.patient{background:white;border:1px solid var(--line);border-radius:16px;padding:14px;margin:9px 0;box-shadow:0 3px 12px #184b4008}
+.patient-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.patient-name{font-weight:750;font-size:16px}.patient-meta{font-size:13px;color:var(--muted);margin-top:4px;line-height:1.5}.pill{display:inline-flex;align-items:center;border-radius:30px;padding:5px 9px;font-size:11px;font-weight:700;background:#edf4f1;color:#41635c;white-space:nowrap}.pill.checked{background:#e8f5ed;color:#267244}.pill.wait{background:#fff5df;color:#916a18}.pill.done{background:#e9f0ff;color:#345ca5}.pill.cancel{background:#fff0ee;color:#a23b36}
+.patient-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.patient-actions select,.patient-actions input{width:100%}.patient-actions button{grid-column:1/-1}.empty{background:white;border:1px dashed #cbdcd5;border-radius:16px;padding:25px;text-align:center;color:var(--muted)}
+footer{position:fixed;bottom:0;left:0;right:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:#ffffffed;border-top:1px solid var(--line);backdrop-filter:blur(14px);display:flex;justify-content:center;z-index:3}footer small{color:var(--muted)}
+@media(max-width:600px){main{padding:13px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat b{font-size:24px}.tools>*{width:100%}.patient-actions{grid-template-columns:1fr 1fr}.top button{padding:9px 11px}.brand strong{font-size:18px}}
+</style>
+</head>
+<body>
+<header><div class="top"><div class="brand"><img src="lumi-logo.png" alt="Lumi"><div><strong>Lumi Care</strong><small>Clinic Management</small></div></div><button id="refreshBtn" onclick="loadAppointments()" hidden>Refresh</button></div></header>
+<main>
+<section id="login" class="login"><h2>Welcome to Lumi Care</h2><p class="muted">Secure appointment and patient visit management for Lumi Skin and Hair Clinic.</p><p class="muted">Sign in using the clinic's authorized Google account.</p><button id="loginBtn" onclick="signIn()">Continue with Google</button><div id="loginStatus" class="notice" role="status" aria-live="polite"></div></section>
+<section id="app">
+<div class="greeting"><h1>Today's clinic overview</h1><p id="todayLabel"></p></div>
+<div class="stats">
+<div class="stat"><b id="totalCount">0</b><span>Total appointments</span></div>
+<div class="stat"><b id="waitingCount">0</b><span>Booked / waiting</span></div>
+<div class="stat"><b id="checkedCount">0</b><span>Checked in</span></div>
+<div class="stat"><b id="doneCount">0</b><span>Checked out</span></div>
+</div>
+<div class="tools"><input id="search" placeholder="Search patient, mobile or treatment" oninput="renderAppointments()"><input id="dateFilter" type="date" onchange="renderAppointments()"><select id="statusFilter" onchange="renderAppointments()"><option value="all">All statuses</option><option>Booked</option><option>Checked in</option><option>Treatment completed</option><option>Checked out</option><option>No show</option><option>Cancelled</option></select></div>
+<div class="section-title"><h2>Patient appointments</h2><span id="recordCount">0 records</span></div>
+<div id="appointments"></div>
+<div id="appStatus" class="notice" role="status" aria-live="polite"></div>
+</section>
+</main>
+<footer><small id="footerText">Lumi Care · Secure clinic workspace</small></footer>
+<script>
+'use strict';
+const APPS_SCRIPT_ENDPOINT='https://script.google.com/macros/s/AKfycbz9YjE1w-X9EajD-1HM2bKneqhgNq4NGQbrL_UuS7L7j5-SxQ0iARC41tOgj6AVSOdc/exec';
+let token='',appointments=[],pending=new Map(),idleTimer=null,lastTouch=0;
+const $=id=>document.getElementById(id);
+function localDate(d=new Date()){const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');return y+'-'+m+'-'+day}
+function show(id,msg,type=''){const el=$(id);el.textContent=msg||'';el.className='notice'+(type?' '+type:'')}
+function adminPost(payload){return new Promise((resolve,reject)=>{const requestId=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');const frame=document.createElement('iframe');frame.name='lumiCareFrame'+requestId;frame.hidden=true;document.body.appendChild(frame);const form=document.createElement('form');form.method='POST';form.action=APPS_SCRIPT_ENDPOINT;form.target=frame.name;form.hidden=true;for(const [name,value] of Object.entries({action:'adminRpc',requestId,payload:JSON.stringify(payload)})){const input=document.createElement('input');input.type='hidden';input.name=name;input.value=value;form.appendChild(input)}document.body.appendChild(form);const timer=setTimeout(()=>{pending.delete(requestId);form.remove();frame.remove();reject(new Error('Request timed out. Please try again.'))},30000);pending.set(requestId,{resolve,reject,cleanup:()=>{clearTimeout(timer);form.remove();frame.remove()}});form.submit()})}
+window.addEventListener('message',event=>{const data=event.data&&event.data.lumiAdmin;if(!data||!data.requestId)return;const p=pending.get(data.requestId);if(!p)return;pending.delete(data.requestId);p.cleanup();if(data.error||data.ok===false)p.reject(new Error(data.error||'Request failed'));else p.resolve(data)});
+function rpc(action,args={}){return adminPost({operation:'admin',token,action,args})}
+async function signIn(){const b=$('loginBtn');b.disabled=true;show('loginStatus','Verifying the clinic Google account…');try{const x=await adminPost({operation:'login'});token=x.token;$('login').style.display='none';$('app').style.display='block';$('refreshBtn').hidden=false;$('footerText').textContent=x.username+' · '+x.role;$('todayLabel').textContent=new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});$('dateFilter').value=localDate();startIdle();await loadAppointments()}catch(e){show('loginStatus',e.message||'Sign-in failed. Check that you are using the authorized clinic Google account.','error')}finally{b.disabled=false}}
+function signOut(){const old=token;token='';clearTimeout(idleTimer);$('app').style.display='none';$('login').style.display='block';$('refreshBtn').hidden=true;if(old)adminPost({operation:'logout',token:old}).catch(()=>{});show('loginStatus','You have been signed out.')}
+function startIdle(){if(!token)return;clearTimeout(idleTimer);idleTimer=setTimeout(signOut,15*60*1000);if(Date.now()-lastTouch>60000){lastTouch=Date.now();rpc('touch').catch(e=>{if(/session|access denied|authorized/i.test(e.message))signOut()})}}
+['click','keydown','touchstart'].forEach(evt=>document.addEventListener(evt,()=>{if(token)startIdle()},{passive:true}));
+function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function loadAppointments(){if(!token)return;const b=$('refreshBtn');b.disabled=true;show('appStatus','Loading appointment records…');try{const x=await rpc('appointments');appointments=x.appointments||[];renderAppointments();show('appStatus','Appointments refreshed successfully.','ok')}catch(e){show('appStatus',e.message||String(e),'error');if(/session expired|access denied|sign in with/i.test(e.message))signOut()}finally{b.disabled=false}}
+function getStatus(a){return a.cancelled?'Cancelled':(a.status||'Booked')}
+function renderAppointments(){const date=$('dateFilter').value,query=$('search').value.trim().toLowerCase(),filter=$('statusFilter').value;const filtered=appointments.filter(a=>(!date||a.date===date)&&(!query||[a.name,a.mobile,a.treatment].some(v=>String(v||'').toLowerCase().includes(query)))&&(filter==='all'||getStatus(a)===filter));const today=localDate();const todayRows=appointments.filter(a=>a.date===today&&!a.cancelled);$('totalCount').textContent=todayRows.length;$('waitingCount').textContent=todayRows.filter(a=>getStatus(a)==='Booked').length;$('checkedCount').textContent=todayRows.filter(a=>getStatus(a)==='Checked in').length;$('doneCount').textContent=todayRows.filter(a=>getStatus(a)==='Checked out').length;$('recordCount').textContent=filtered.length+' records';if(!filtered.length){$('appointments').innerHTML='<div class="empty">No appointments match this date or search.</div>';return}
+$('appointments').innerHTML=filtered.map(a=>{const i=appointments.indexOf(a),status=getStatus(a),cls=status==='Checked out'?'done':status==='Checked in'?'wait':status==='Cancelled'||status==='No show'?'cancel':'',disabled=a.cancelled?'disabled':'';return '<article class="patient"><div class="patient-head"><div><div class="patient-name">'+esc(a.name)+'</div><div class="patient-meta">'+esc(a.date)+' · '+esc(a.time)+'<br>'+esc(a.mobile)+' · '+esc(a.treatment||'Treatment not specified')+'</div></div><span class="pill '+cls+'">'+esc(status)+'</span></div>'+(!a.cancelled?'<div class="patient-actions"><select id="status'+i+'" aria-label="Visit status"><option '+(status==='Booked'?'selected':'')+'>Booked</option><option '+(status==='Checked in'?'selected':'')+'>Checked in</option><option '+(status==='Treatment completed'?'selected':'')+'>Treatment completed</option><option '+(status==='Checked out'?'selected':'')+'>Checked out</option><option '+(status==='No show'?'selected':'')+'>No show</option></select><input type="date" id="review'+i+'" value="'+esc(a.reviewDate||'')+'" aria-label="Next visit date"><button onclick="saveVisit('+i+')">Save visit status &amp; next visit</button></div>':'')+'</article>'}).join('')}
+async function saveVisit(i){const a=appointments[i];if(!a||a.cancelled)return;const status=$('status'+i).value,reviewDate=$('review'+i).value;if(!reviewDate){show('appStatus','Please set the next visit / review date before saving.','error');return}try{show('appStatus','Saving patient visit…');await rpc('updateAppointmentFollowUp',{date:a.date,time:a.time,mobile:a.mobile,status,reviewDate});show('appStatus','Saved: '+a.name+' · '+status+' · Next visit: '+reviewDate,'ok');await loadAppointments()}catch(e){show('appStatus',e.message||String(e),'error')}}
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('lumi-care-sw.js').catch(()=>{}));
+</script>
+</body>
+</html>
