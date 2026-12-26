@@ -613,7 +613,7 @@ function updateAppointmentFollowUp_(args, username) {
   const status = String(args.status || 'Booked');
   const reviewDate = String(args.reviewDate || '');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !time || !mobile) throw new Error('Choose a valid appointment.');
-  if (['Booked', 'Checked in', 'No show'].indexOf(status) < 0) throw new Error('Choose a valid appointment status.');
+  if (['Booked', 'Checked in', 'Treatment completed', 'Checked out', 'No show'].indexOf(status) < 0) throw new Error('Choose a valid appointment status.');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(reviewDate) || !validDateForReview_(reviewDate)) throw new Error('Enter a valid review date.');
   const sheet = appointmentsSheet_(), rows = sheet.getDataRange().getValues(), key = appointmentKey_(date, time, mobile);
   let rowIndex = -1;
