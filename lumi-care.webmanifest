@@ -1,0 +1,13 @@
+{
+  "name": "Lumi Care – Clinic Management",
+  "short_name": "Lumi Care",
+  "start_url": "./lumi-care.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f9f7",
+  "theme_color": "#176b63",
+  "icons": [
+    {"src":"lumi-logo.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"lumi-logo.png","sizes":"512x512","type":"image/png","purpose":"any"}
+  ]
+}
