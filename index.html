@@ -1238,11 +1238,25 @@
   }
   @media (max-width: 680px) {
     .hero {
-      height: 56.25vw !important;
+      height: auto !important;
+      min-height: clamp(440px, 78svh, 680px) !important;
       max-height: none !important;
-      padding: 0 1rem !important;
-      background-size: 100% 100% !important;
+      padding: 88px 1rem 42px !important;
+      background-size: cover !important;
+      background-position: center center !important;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
     }
+    .hero > p {
+      max-width: 38rem;
+      margin: 14px auto !important;
+      font-size: clamp(1rem, 4vw, 1.12rem) !important;
+      line-height: 1.55 !important;
+    }
+    .hero .hero-logo { width: min(78vw, 330px) !important; height: auto !important; }
   }
 </style>
 </head>
