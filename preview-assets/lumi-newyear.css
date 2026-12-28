@@ -84,3 +84,39 @@ body{
   .lumi-newyear-spark{animation:none!important;opacity:.42;top:var(--y,50%)}
   .lumi-newyear-glow{animation:none!important;opacity:.45}
 }
+
+/* Mobile readability: preserve the reception image while giving page copy room to breathe. */
+@media(max-width:680px){
+  .hero:not(.lumi-hero),.seo-hero{
+    min-height:clamp(440px,78svh,680px)!important;
+    height:auto!important;
+    padding:88px 18px 42px!important;
+    background-size:cover!important;
+    background-position:center center!important;
+    display:flex;flex-direction:column;justify-content:center;align-items:center;
+    text-align:center;
+  }
+  .hero:not(.lumi-hero) h1,.seo-hero h1{
+    font-size:clamp(1.85rem,7vw,2.6rem)!important;
+    line-height:1.16!important;letter-spacing:-.02em;
+    max-width:100%;overflow-wrap:anywhere;
+  }
+  .hero:not(.lumi-hero) h2,.seo-hero h2{
+    font-size:clamp(1.35rem,5.2vw,1.8rem)!important;line-height:1.25!important;
+  }
+  .hero:not(.lumi-hero) p,.seo-hero p{
+    font-size:clamp(1rem,4vw,1.12rem)!important;
+    line-height:1.55!important;max-width:38rem;margin:14px auto!important;
+  }
+  .hero:not(.lumi-hero) .btn,.seo-hero .btn{
+    min-height:44px;padding:12px 18px!important;
+    font-size:1rem!important;white-space:normal;
+  }
+  .hero:not(.lumi-hero) .hero-logo{
+    width:min(78vw,330px)!important;height:auto!important;max-width:100%;
+  }
+}
+@media(max-width:380px){
+  .hero:not(.lumi-hero),.seo-hero{padding-left:14px!important;padding-right:14px!important}
+  .hero:not(.lumi-hero) h1,.seo-hero h1{font-size:1.75rem!important}
+}
