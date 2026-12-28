@@ -1,0 +1,20 @@
+/* Lumi shared photo theme — responsive across desktop, tablet and mobile. */
+:root{--lumi-theme-photo:url("https://raw.githubusercontent.com/anvar-pk/LumiSkinandhairClinic.com/main/D29064F0-7EF8-4AE1-844E-D9C310DEC19D.png");}
+html{min-height:100%;background:#f8f2ec}
+body{position:relative;isolation:isolate;min-height:100vh;background-color:#f8f2ec!important}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(rgba(255,252,248,.86),rgba(255,252,248,.91)),var(--lumi-theme-photo);background-position:center;background-size:cover;background-repeat:no-repeat;opacity:1}
+.hero,.hero-section,.hero-banner,[class*="hero"]{background-image:linear-gradient(110deg,rgba(255,251,247,.84),rgba(255,251,247,.72)),var(--lumi-theme-photo)!important;background-position:center!important;background-size:cover!important;background-repeat:no-repeat!important}
+.hero::before,.hero::after{pointer-events:none}
+.form-card,form,.login,main>section[aria-label],.card,.service-card{background-color:rgba(255,255,255,.94)}
+header,nav,.site-header{background-color:rgba(255,252,248,.96)!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+input,select,textarea,button,.slot,.slot-button{font-size:16px;max-width:100%}
+img,video,iframe{max-width:100%}
+@media(max-width:768px){
+ body::before{background-image:linear-gradient(rgba(255,252,248,.90),rgba(255,252,248,.94)),var(--lumi-theme-photo);background-position:center top}
+ .hero,.hero-section,.hero-banner,[class*="hero"]{background-image:linear-gradient(rgba(255,251,247,.88),rgba(255,251,247,.90)),var(--lumi-theme-photo)!important;background-position:center!important;background-size:cover!important}
+ main{width:100%;min-width:0}
+ .form-card,main>section[aria-label]{padding-left:clamp(14px,4vw,26px);padding-right:clamp(14px,4vw,26px)}
+ input,select,textarea,button{min-height:44px}
+ table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
