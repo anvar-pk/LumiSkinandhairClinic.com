@@ -120,3 +120,7 @@ body{
   .hero:not(.lumi-hero),.seo-hero{padding-left:14px!important;padding-right:14px!important}
   .hero:not(.lumi-hero) h1,.seo-hero h1{font-size:1.75rem!important}
 }
+
+
+/* Disable the falling decorative particles across all pages. */
+.lumi-newyear-spark{display:none!important;animation:none!important}
