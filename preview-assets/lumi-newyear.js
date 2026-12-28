@@ -2,7 +2,7 @@
    No form listeners, network calls, storage, or booking logic. */
 (function(){
   'use strict';
-  if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  var reduceMotion=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(document.querySelector('.lumi-newyear-layer'))return;
   var layer=document.createElement('div');
   layer.className='lumi-newyear-layer';
@@ -13,6 +13,7 @@
     spark.className='lumi-newyear-spark';
     spark.textContent=marks[i%marks.length];
     spark.style.setProperty('--x',((i*29+7)%100)+'%');
+    spark.style.setProperty('--y',(7+(i*17)%86)+'%');
     spark.style.setProperty('--size',(9+(i%4)*4)+'px');
     spark.style.setProperty('--duration',(12+(i%6)*2)+'s');
     spark.style.setProperty('--delay',(-1*(i%17))+'s');
