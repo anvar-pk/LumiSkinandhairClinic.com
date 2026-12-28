@@ -5,7 +5,7 @@
   --lumi-newyear-champagne:#E8D5A8;
   --lumi-newyear-ink:#3E3025;
   --lumi-newyear-ivory:#FBF7F0;
-  --lumi-reception-photo:url("../D29064F0-7EF8-4AE1-844E-D9C310DEC19D.png");
+  --lumi-reception-photo:url("https://raw.githubusercontent.com/anvar-pk/LumiSkinandhairClinic.com/refs/heads/main/D29064F0-7EF8-4AE1-844E-D9C310DEC19D.png");
 }
 .lumi-newyear-layer{
   position:fixed;inset:0;z-index:1200;overflow:hidden;
@@ -124,3 +124,15 @@ body{
 
 /* Disable the falling decorative particles across all pages. */
 .lumi-newyear-spark{display:none!important;animation:none!important}
+
+
+/* Explicit mobile hero image fallback: keep the wide Lumi reception visible on phones. */
+@media(max-width:680px){
+  .hero:not(.lumi-hero){
+    background-image:linear-gradient(rgba(255,255,255,.62),rgba(255,255,255,.62)),url("https://raw.githubusercontent.com/anvar-pk/LumiSkinandhairClinic.com/refs/heads/main/D29064F0-7EF8-4AE1-844E-D9C310DEC19D.png")!important;
+    background-color:#f5e6d8!important;
+    background-size:cover!important;
+    background-position:center center!important;
+    background-repeat:no-repeat!important;
+  }
+}
