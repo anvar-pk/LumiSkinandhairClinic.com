@@ -1,14 +1,14 @@
 /* LUMI New Year 2027 — decorative-only enhancement. Does not touch booking or form logic. */
 (function(){
   'use strict';
-  if(document.querySelector('.lumi-newyear-band')) return;
+  if(document.querySelector('.lumi-newyear-flag-flight')) return;
   var reduceMotion=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var band=document.createElement('div');
-  band.className='lumi-newyear-band';
-  band.setAttribute('role','img');
-  band.setAttribute('aria-label','Happy New Year 2027');
-  band.innerHTML='<span class="lumi-newyear-band-track"><span>✦ HAPPY NEW YEAR 2027 ✦</span><span>✦ HAPPY NEW YEAR 2027 ✦</span><span>✦ HAPPY NEW YEAR 2027 ✦</span></span>';
-  document.body.appendChild(band);
+  var flag=document.createElement('div');
+  flag.className='lumi-newyear-flag-flight';
+  flag.setAttribute('role','img');
+  flag.setAttribute('aria-label','A colourful flying flag wishing Happy New Year 2027');
+  flag.innerHTML='<span class="lumi-flag-pole"></span><span class="lumi-flag-cloth"><span>HAPPY NEW YEAR <b>2027</b></span></span>';
+  document.body.appendChild(flag);
 
   var layer=document.createElement('div');
   layer.className='lumi-newyear-layer';
