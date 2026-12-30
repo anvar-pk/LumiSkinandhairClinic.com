@@ -1,14 +1,14 @@
 /* LUMI New Year 2027 — decorative-only enhancement. Does not touch booking or form logic. */
 (function(){
   'use strict';
-  if(document.querySelector('.lumi-newyear-ribbon')) return;
+  if(document.querySelector('.lumi-newyear-cutout')) return;
   var reduceMotion=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var ribbon=document.createElement('div');
-  ribbon.className='lumi-newyear-ribbon';
-  ribbon.setAttribute('role','img');
-  ribbon.setAttribute('aria-label','Happy New Year 2027');
-  ribbon.innerHTML='<span>HAPPY NEW YEAR <b>2027</b></span>';
-  document.body.appendChild(ribbon);
+  var cutout=document.createElement('div');
+  cutout.className='lumi-newyear-cutout';
+  cutout.setAttribute('role','img');
+  cutout.setAttribute('aria-label','Happy New Year 2027 colourful cutout');
+  cutout.innerHTML='<span class="lumi-cutout-firework lumi-cutout-left">✦</span><span class="lumi-cutout-words"><span class="lumi-cutout-happy">Happy</span><span class="lumi-cutout-newyear">New Year</span><b class="lumi-cutout-year">2027</b></span><span class="lumi-cutout-firework lumi-cutout-right">✦</span>';
+  document.body.appendChild(cutout);
 
   var layer=document.createElement('div');
   layer.className='lumi-newyear-layer';
