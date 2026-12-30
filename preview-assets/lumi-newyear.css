@@ -244,3 +244,46 @@ body{
 @media(prefers-reduced-motion:reduce){
   .lumi-newyear-cutout{animation:none;left:50%;top:12px;transform:translateX(-50%)}
 }
+
+
+/* Transparent cutout-only finish: no banner, card, panel or background. */
+.lumi-newyear-cutout{
+  background:transparent!important;
+  border:0!important;
+  outline:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  padding:7px 12px 10px!important;
+  gap:clamp(5px,1.2vw,15px)!important;
+}
+.lumi-cutout-words{gap:.2em!important}
+.lumi-cutout-happy,.lumi-cutout-newyear,.lumi-cutout-year{
+  -webkit-text-stroke:4px #fff!important;
+  paint-order:stroke fill;
+  text-shadow:
+    0 3px 0 rgba(35,18,55,.28),
+    0 5px 9px rgba(25,12,40,.28)!important;
+  filter:drop-shadow(0 2px 1px rgba(20,10,30,.18));
+}
+.lumi-cutout-happy{
+  background:linear-gradient(105deg,#b0004b 0%,#d41428 35%,#a63a00 68%,#9a6200 100%)!important;
+  background-clip:text!important;-webkit-background-clip:text!important;color:transparent!important;
+}
+.lumi-cutout-newyear{
+  background:linear-gradient(105deg,#003e9e 0%,#006b58 42%,#4b087e 75%,#8a0052 100%)!important;
+  background-clip:text!important;-webkit-background-clip:text!important;color:transparent!important;
+}
+.lumi-cutout-year{
+  background:linear-gradient(105deg,#9a4b00 0%,#b77900 45%,#9d1c00 100%)!important;
+  background-clip:text!important;-webkit-background-clip:text!important;color:transparent!important;
+  -webkit-text-stroke:4.5px #fff!important;
+}
+.lumi-cutout-firework{
+  -webkit-text-stroke:2px #fff;
+  paint-order:stroke fill;
+  filter:drop-shadow(0 2px 2px rgba(20,10,30,.25));
+}
+@media(max-width:600px){
+  .lumi-newyear-cutout{background:transparent!important;padding:6px 8px 8px!important}
+  .lumi-cutout-happy,.lumi-cutout-newyear,.lumi-cutout-year{-webkit-text-stroke:3px #fff!important}
+}
