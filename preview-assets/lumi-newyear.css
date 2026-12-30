@@ -167,3 +167,38 @@ body{
 @keyframes lumi-flag-wave{from{transform:perspective(400px) rotateY(-13deg) skewY(-2deg)}to{transform:perspective(400px) rotateY(12deg) skewY(2deg)}}
 @media(max-width:600px){.lumi-newyear-flag-flight{left:6px;top:43px;width:225px;height:70px;animation-duration:9s}.lumi-flag-cloth{width:210px;height:53px}.lumi-flag-pole{height:68px}.lumi-flag-cloth span{font-size:12px;letter-spacing:.5px}}
 @media(prefers-reduced-motion:reduce){.lumi-newyear-flag-flight{animation:none;left:12px;top:42px}.lumi-flag-cloth{animation:none}}
+
+
+/* Simple New Year ribbon: one clean strip travelling across the screen. */
+.lumi-newyear-flag-flight{display:none!important}
+.lumi-newyear-ribbon{
+  position:fixed;top:18px;left:0;z-index:99999;pointer-events:none;
+  width:max-content;min-width:250px;padding:11px 28px;
+  background:linear-gradient(100deg,#8b1e3f,#c43c55,#8b1e3f);
+  color:#fff8e9;border-top:2px solid #e9c879;border-bottom:2px solid #e9c879;
+  box-shadow:0 4px 12px rgba(40,15,20,.18);
+  white-space:nowrap;transform:translateX(100vw);
+  animation:lumi-ribbon-slide 14s linear infinite;
+}
+.lumi-newyear-ribbon:before,.lumi-newyear-ribbon:after{
+  content:"";position:absolute;top:0;width:0;height:0;
+  border-top:20px solid transparent;border-bottom:20px solid transparent;
+}
+.lumi-newyear-ribbon:before{left:-14px;border-right:14px solid #6f1832}
+.lumi-newyear-ribbon:after{right:-14px;border-left:14px solid #6f1832}
+.lumi-newyear-ribbon span{
+  display:block;font:800 16px/1.1 Arial,sans-serif;letter-spacing:2px;
+  color:#fff8e9;text-shadow:0 1px 2px rgba(0,0,0,.25);
+}
+.lumi-newyear-ribbon b{color:#ffe08a;font-size:1.18em}
+@keyframes lumi-ribbon-slide{
+  from{transform:translateX(100vw)}
+  to{transform:translateX(-100%)}
+}
+@media(max-width:600px){
+  .lumi-newyear-ribbon{top:14px;padding:9px 22px;animation-duration:11s}
+  .lumi-newyear-ribbon span{font-size:13px;letter-spacing:1.2px}
+}
+@media(prefers-reduced-motion:reduce){
+  .lumi-newyear-ribbon{animation:none;left:50%;top:14px;transform:translateX(-50%)}
+}
