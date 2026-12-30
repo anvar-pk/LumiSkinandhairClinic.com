@@ -1,36 +1,46 @@
-/* LUMI New Year 2027 — decorative-only progressive enhancement.
-   No form listeners, network calls, storage, or booking logic. */
+/* LUMI New Year 2027 — decorative-only enhancement. Does not touch booking or form logic. */
 (function(){
   'use strict';
+  if(document.querySelector('.lumi-newyear-band')) return;
   var reduceMotion=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if(document.querySelector('.lumi-newyear-layer'))return;
+  var band=document.createElement('div');
+  band.className='lumi-newyear-band';
+  band.setAttribute('role','img');
+  band.setAttribute('aria-label','Happy New Year 2027');
+  band.innerHTML='<span class="lumi-newyear-band-track"><span>✦ HAPPY NEW YEAR 2027 ✦</span><span>✦ HAPPY NEW YEAR 2027 ✦</span><span>✦ HAPPY NEW YEAR 2027 ✦</span></span>';
+  document.body.appendChild(band);
+
   var layer=document.createElement('div');
   layer.className='lumi-newyear-layer';
   layer.setAttribute('aria-hidden','true');
-  var marks=['✦','✧','·','✧'];
-  for(var i=0;i<18;i++){
-    var spark=document.createElement('span');
-    spark.className='lumi-newyear-spark';
-    spark.textContent=marks[i%marks.length];
-    spark.style.setProperty('--x',((i*29+7)%100)+'%');
-    spark.style.setProperty('--y',(7+(i*17)%86)+'%');
-    spark.style.setProperty('--size',(9+(i%4)*4)+'px');
-    spark.style.setProperty('--duration',(12+(i%6)*2)+'s');
-    spark.style.setProperty('--delay',(-1*(i%17))+'s');
-    spark.style.setProperty('--drift',((i%2?1:-1)*(12+(i%7)*5))+'px');
-    spark.style.setProperty('--tone',i%3===0?'#E4C77E':'#C5A15B');
-    layer.appendChild(spark);
-  }
-  for(var j=0;j<8;j++){
-    var glow=document.createElement('i');
-    glow.className='lumi-newyear-glow';
-    glow.style.setProperty('--x',((j*41+11)%100)+'%');
-    glow.style.setProperty('--y',(10+(j*19)%76)+'%');
-    glow.style.setProperty('--duration',(3.8+(j%3)*1.2)+'s');
-    glow.style.setProperty('--delay',(-j*.65)+'s');
-    layer.appendChild(glow);
-  }
   document.body.appendChild(layer);
-  document.querySelectorAll('.form-card,.service-card,.google-review-item')
-    .forEach(function(el){el.classList.add('lumi-newyear-accent')});
+
+  function burst(x,y){
+    if(reduceMotion) return;
+    var group=document.createElement('div');
+    group.className='lumi-firework';
+    group.style.left=x+'px'; group.style.top=y+'px';
+    var label=document.createElement('strong');
+    label.className='lumi-firework-year'; label.textContent='2027';
+    group.appendChild(label);
+    var colors=['#d7ad55','#b86b42','#f4dca5','#8b4513','#fff'];
+    for(var i=0;i<30;i++){
+      var dot=document.createElement('i');
+      var angle=(Math.PI*2*i)/30, distance=45+(i%5)*13;
+      dot.style.setProperty('--dx',(Math.cos(angle)*distance)+'px');
+      dot.style.setProperty('--dy',(Math.sin(angle)*distance)+'px');
+      dot.style.setProperty('--spark-color',colors[i%colors.length]);
+      group.appendChild(dot);
+    }
+    layer.appendChild(group);
+    setTimeout(function(){group.remove()},1500);
+  }
+  document.addEventListener('click',function(e){
+    if(e.target.closest('a,button,input,select,textarea,iframe,[role="button"]')) return;
+    burst(e.clientX,e.clientY);
+  },{passive:true});
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Enter' && (e.target===document.body || e.target===document.documentElement))
+      burst(window.innerWidth/2,window.innerHeight/2);
+  });
 })();
