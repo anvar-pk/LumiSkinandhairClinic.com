@@ -202,3 +202,45 @@ body{
 @media(prefers-reduced-motion:reduce){
   .lumi-newyear-ribbon{animation:none;left:50%;top:14px;transform:translateX(-50%)}
 }
+
+
+/* Colourful die-cut New Year greeting, travelling across the viewport. */
+.lumi-newyear-ribbon{display:none!important}
+.lumi-newyear-cutout{
+  position:fixed;top:14px;left:0;z-index:99999;pointer-events:none;
+  display:flex;align-items:center;justify-content:center;gap:clamp(5px,1.4vw,18px);
+  width:max-content;max-width:94vw;padding:9px 24px 12px;
+  background:linear-gradient(135deg,#fff 0%,#fffdf8 100%);
+  border:5px solid #fff;border-radius:28px;
+  outline:2px solid rgba(255,255,255,.9);
+  box-shadow:0 5px 0 rgba(83,48,100,.13),0 10px 25px rgba(45,25,65,.2);
+  white-space:nowrap;transform:translateX(100vw);
+  animation:lumi-cutout-travel 16s linear infinite;
+}
+.lumi-cutout-words{display:flex;align-items:center;gap:.22em}
+.lumi-cutout-happy,.lumi-cutout-newyear,.lumi-cutout-year{
+  display:inline-block;font-family:Arial,Helvetica,sans-serif;font-weight:1000;
+  line-height:1;letter-spacing:-.055em;
+  -webkit-text-stroke:1.5px #fff;text-shadow:0 2px 0 rgba(70,35,90,.16),0 4px 8px rgba(55,30,75,.14);
+}
+.lumi-cutout-happy{font-size:clamp(23px,3.4vw,42px);background:linear-gradient(100deg,#ec2678,#ff8b21,#f2c52b);background-clip:text;-webkit-background-clip:text;color:transparent}
+.lumi-cutout-newyear{font-size:clamp(21px,3.1vw,39px);background:linear-gradient(100deg,#168bd0,#18a66a,#8a36c8);background-clip:text;-webkit-background-clip:text;color:transparent}
+.lumi-cutout-year{font-size:clamp(25px,3.7vw,46px);background:linear-gradient(100deg,#f0a900,#ffcf39,#e56b13);background-clip:text;-webkit-background-clip:text;color:transparent}
+.lumi-cutout-firework{font-size:clamp(25px,3vw,38px);line-height:1;color:#ffb52b;text-shadow:0 0 0 #fff,0 2px 8px rgba(231,70,150,.3)}
+.lumi-cutout-left{color:#ec3b9a}
+.lumi-cutout-right{color:#159bd1}
+@keyframes lumi-cutout-travel{
+  from{transform:translateX(100vw)}
+  to{transform:translateX(-105%)}
+}
+@media(max-width:600px){
+  .lumi-newyear-cutout{top:12px;padding:7px 13px;border-width:4px;border-radius:20px;gap:7px;animation-duration:13s}
+  .lumi-cutout-words{gap:.18em}
+  .lumi-cutout-happy{font-size:23px}
+  .lumi-cutout-newyear{font-size:20px}
+  .lumi-cutout-year{font-size:25px}
+  .lumi-cutout-firework{font-size:21px}
+}
+@media(prefers-reduced-motion:reduce){
+  .lumi-newyear-cutout{animation:none;left:50%;top:12px;transform:translateX(-50%)}
+}
