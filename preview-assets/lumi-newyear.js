@@ -1,10 +1,14 @@
 /* LUMI New Year 2027 — decorative-only enhancement. Does not touch booking or form logic. */
 (function(){
   'use strict';
-  /* Remove leftovers from prior page visits or older theme versions before creating one greeting. */
-  document.querySelectorAll('.lumi-newyear-cutout,.lumi-newyear-ribbon,.lumi-newyear-flag-flight,.lumi-newyear-band,.lumi-newyear-layer').forEach(function(node){node.remove();});
-  if(window.__lumiNewYearGreetingInit) return;
-  window.__lumiNewYearGreetingInit=true;
+  /* Keep exactly one greeting if this script is re-run during in-page navigation. */
+  var existing=document.querySelectorAll('.lumi-newyear-cutout');
+  if(existing.length){
+    for(var k=1;k<existing.length;k++) existing[k].remove();
+    document.querySelectorAll('.lumi-newyear-ribbon,.lumi-newyear-flag-flight,.lumi-newyear-band').forEach(function(node){node.remove();});
+    return;
+  }
+  document.querySelectorAll('.lumi-newyear-ribbon,.lumi-newyear-flag-flight,.lumi-newyear-band,.lumi-newyear-layer').forEach(function(node){node.remove();});
   var reduceMotion=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var cutout=document.createElement('div');
   cutout.className='lumi-newyear-cutout';
