@@ -287,3 +287,36 @@ body{
   .lumi-newyear-cutout{background:transparent!important;padding:6px 8px 8px!important}
   .lumi-cutout-happy,.lumi-cutout-newyear,.lumi-cutout-year{-webkit-text-stroke:3px #fff!important}
 }
+
+
+/* Strong visible colour fills for the transparent die-cut lettering. */
+.lumi-newyear-cutout{
+  background:transparent!important;border:0!important;outline:0!important;
+  box-shadow:none!important;
+}
+.lumi-cutout-happy{
+  background:none!important;
+  -webkit-background-clip:border-box!important;background-clip:border-box!important;
+  color:#e60055!important;-webkit-text-fill-color:#e60055!important;
+  -webkit-text-stroke:3px #fff!important;
+}
+.lumi-cutout-newyear{
+  background:none!important;
+  -webkit-background-clip:border-box!important;background-clip:border-box!important;
+  color:#064acb!important;-webkit-text-fill-color:#064acb!important;
+  -webkit-text-stroke:3px #fff!important;
+}
+.lumi-cutout-year{
+  background:none!important;
+  -webkit-background-clip:border-box!important;background-clip:border-box!important;
+  color:#e58a00!important;-webkit-text-fill-color:#e58a00!important;
+  -webkit-text-stroke:3.5px #fff!important;
+}
+.lumi-cutout-firework{
+  color:#a000bd!important;-webkit-text-fill-color:#a000bd!important;
+  -webkit-text-stroke:2px #fff!important;
+}
+@media(max-width:600px){
+  .lumi-cutout-happy,.lumi-cutout-newyear{-webkit-text-stroke:2.5px #fff!important}
+  .lumi-cutout-year{-webkit-text-stroke:3px #fff!important}
+}
