@@ -11,7 +11,7 @@ html{min-height:100%;scroll-padding-bottom:calc(120px + env(safe-area-inset-bott
 body{min-height:100vh;min-height:100svh;padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 @supports(height:100dvh){body{min-height:100dvh}}
 </style><link rel="stylesheet" href="lumi-theme.css?v=20261228-2">
-<link rel="stylesheet" href="preview-assets/lumi-newyear.css?v=20261230-3">
+<link rel="stylesheet" href="preview-assets/lumi-newyear.css?v=20261230-4">
 </head>
 <body><main>
 <h1>Lumi admin records</h1>
@@ -41,5 +41,5 @@ async function cancelAt(index){const a=appointments[index];if(!a||a.cancelled||!
 function esc(value){return String(value==null?'':value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 async function loadBlocks(){try{show('blocksStatus','Loading blocked dates and slots…');const x=await rpc('list');const lines=(x.dates||[]).map(d=>'Full date blocked: '+d).concat((x.slots||[]).map(s=>'Blocked slot: '+s.date+' · '+s.time));document.getElementById('blocks').textContent=lines.join('\n')||'No dates or slots are currently blocked.';show('blocksStatus','Blocked dates and slots refreshed.')}catch(e){handleError(e,'blocksStatus')}}
 async function loadActivity(){try{show('activityStatus','Loading activity log…');const x=await rpc('activity');document.getElementById('activity').textContent=(x.activity||[]).map(a=>a.at+' · '+a.username+' · '+a.action+' · '+a.details).join('\n')||'No activity recorded.';show('activityStatus','Activity log refreshed.')}catch(e){handleError(e,'activityStatus')}}
-</script><script src="preview-assets/lumi-newyear.js?v=20261230-1" defer></script>
+</script><script src="preview-assets/lumi-newyear.js?v=20261230-2" defer></script>
 </body></html>
